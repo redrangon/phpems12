@@ -1,0 +1,106 @@
+/* 手机端前台公共布局样式
+ * 统一页面骨架、顶部栏、返回/首页入口和基础排版。
+ * 各模块 CSS 只需覆盖自己的背景、内容区间距和业务组件。
+ */
+
+:root {
+    --phone-green: #0f766e;
+    --phone-green-dark: #065f46;
+    --phone-text: #1f2937;
+    --phone-muted: #6b7280;
+    --phone-line: #e5e7eb;
+    --phone-bg: #edf4f1;
+    --phone-card-shadow: 0 6px 18px rgba(6, 95, 70, 0.07);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--phone-bg);
+    color: var(--phone-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.phone-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: transparent;
+    overflow-x: hidden;
+}
+
+/* 手机端页面头部已组件化为 pe-phone-header（resources/components/phone/pe-phone-header.js），此处不再维护 .page-head 系列规则 */
+
+.phone-main {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.phone-main.home{
+    padding: 0 0 calc(68px + env(safe-area-inset-bottom, 10px));;
+}
+
+.phone-main:has(> .page-fab),
+.phone-main:has(> .category-fab) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.phone-footer {
+    padding: 16px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+    color: var(--phone-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.empty-card {
+    --pe-border-radius: 12px;
+    --pe-card-body-padding: 0;
+    --pe-card-wrapper-border: transparent;
+    --pe-card-wrapper-shadow: none;
+    border: 1px dashed var(--phone-line);
+}
+
+.empty-tip {
+    padding: 34px 16px;
+    color: var(--phone-muted);
+    font-size: 16px;
+    line-height: 1.7;
+    text-align: center;
+}

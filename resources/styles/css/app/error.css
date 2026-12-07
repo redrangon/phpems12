@@ -1,0 +1,114 @@
+/* 电脑端兜底错误页
+ * 只被 app/Core/Tpls/App/Error.tpl 使用，不参与业务页面。
+ */
+
+.error-panel {
+    max-width: 640px;
+    margin: 72px auto 96px;
+    padding: 64px 40px 48px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 16px 48px rgba(2, 117, 110, 0.10);
+    text-align: center;
+}
+
+.error-code {
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 4px;
+    color: var(--pe-color-primary, #02756e);
+}
+
+.error-title {
+    margin: 20px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.error-summary {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #6b7280;
+}
+
+.error-message {
+    max-width: 460px;
+    margin: 18px auto 0;
+    padding: 10px 16px;
+    background: #f3f7f6;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #374151;
+}
+
+.error-id,
+.error-detail {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #9ca3af;
+    word-break: break-all;
+}
+
+.error-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.error-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 132px;
+    height: 42px;
+    padding: 0 22px;
+    border: 1px solid #d7e3e0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.error-btn:hover {
+    border-color: var(--pe-color-primary, #02756e);
+    color: var(--pe-color-primary, #02756e);
+}
+
+.error-btn.primary {
+    border-color: var(--pe-color-primary, #02756e);
+    background: var(--pe-color-primary, #02756e);
+    color: #ffffff;
+}
+
+.error-btn.primary:hover {
+    border-color: #02635d;
+    background: #02635d;
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .error-panel {
+        margin: 24px 12px;
+        padding: 48px 20px 36px;
+    }
+
+    .error-code {
+        font-size: 72px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+
+    .error-btn {
+        width: 100%;
+    }
+}

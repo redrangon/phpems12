@@ -1,0 +1,82 @@
+/* 手机端兜底错误页
+ * 只被 app/Core/Tpls/Phone/Error.tpl 使用，不参与业务页面。
+ */
+
+.phone-error {
+    padding: 64px 22px calc(48px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+}
+
+.phone-error-code {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 3px;
+    color: var(--phone-green, #0f766e);
+}
+
+.phone-error-title {
+    margin: 18px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--phone-text, #1f2937);
+}
+
+.phone-error-summary {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--phone-muted, #6b7280);
+}
+
+.phone-error-message {
+    max-width: 320px;
+    margin: 16px auto 0;
+    padding: 10px 14px;
+    background: #ffffff;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--phone-text, #1f2937);
+    box-shadow: var(--phone-card-shadow, 0 6px 18px rgba(6, 95, 70, 0.07));
+}
+
+.phone-error-id,
+.phone-error-detail {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--phone-muted, #6b7280);
+    word-break: break-all;
+}
+
+.phone-error-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 320px;
+    margin: 32px auto 0;
+}
+
+.phone-error-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    border: 1px solid var(--phone-line, #e5e7eb);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--phone-text, #1f2937);
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.phone-error-btn.primary {
+    border-color: var(--phone-green, #0f766e);
+    background: var(--phone-green, #0f766e);
+    color: #ffffff;
+}
+
+.phone-error-btn:active {
+    opacity: 0.88;
+}

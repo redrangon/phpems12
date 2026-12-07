@@ -1,0 +1,21 @@
+// components/module/desktop.base.js
+// 桌面端基础入口：页面骨架、容器、导航与反馈类组件。
+
+import './desktop.core.js';
+import '../base/pe-layout.js';
+import '../base/pe-card.js';
+import '../base/pe-button.js';
+import '../base/pe-breadcrumb.js';
+import '../base/pe-drawer.js';
+import '../base/pe-alert.js';
+import '../base/pe-badge.js';
+import '../base/pe-tabs.js';
+import '../base/pe-tag.js';
+import '../base/pe-back-top.js';
+import '../base/pe-dynamic.js';
+import '../base/pe-pagination.js';
+import '../base/pe-grid.js';
+import '../base/pe-menu.js';
+import '../base/pe-menu-horizontal.js';
+import '../base/pe-collapse.js';
+import '../base/pe-tooltip.js';

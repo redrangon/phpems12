@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pe 图标库 · 全预览</title>
+  <!-- 引入 lit (Pe.LitElement 依赖) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "lit": "https://esm.sh/lit@3.1.0"
+      }
+    }
+  </script>
+  <script type="module">
+    import { LitElement } from 'lit';
+    window.Pe = window.Pe || {};
+    window.Pe.LitElement = LitElement;
+    window.Pe.define = (name, ctor) => {
+      if (!customElements.get(name)) {
+        customElements.define(name, ctor);
+      }
+    };
+
+    // 动态加载 pe-icon.js（与当前页面同目录）
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = './pe-icon.js';
+    document.head.appendChild(script);
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 2rem 1.5rem;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .subhead {
+      color: #64748b;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 1rem;
+    }
+    .subhead strong {
+      color: #2563eb;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #475569;
+      border-radius: 40px;
+      padding: 0.38rem 0.72rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover {
+      border-color: #93c5fd;
+      color: #2563eb;
+    }
+    .filter-chip.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .filter-chip span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25rem;
+      height: 1.1rem;
+      padding: 0 0.28rem;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 0.68rem;
+    }
+    .filter-chip.active span {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .search-box {
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 40px;
+      padding: 0.5rem 1rem;
+      max-width: 380px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+    .search-box pe-icon {
+      color: #94a3b8;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      flex: 1;
+      background: transparent;
+      color: #1e293b;
+    }
+    .search-box input::placeholder {
+      color: #94a3b8;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+    .group-title {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0.65rem 0 0.1rem;
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .group-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+    .group-title span {
+      color: #94a3b8;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .icon-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .icon-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+      transform: translateY(-2px);
+    }
+    .icon-card pe-icon {
+      color: #1e293b;
+    }
+    .icon-card:hover pe-icon {
+      color: #3b82f6;
+    }
+    .icon-name {
+      font-size: 0.72rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #475569;
+      text-align: center;
+      word-break: break-all;
+      line-height: 1.3;
+      max-width: 100%;
+      padding: 0 4px;
+    }
+    .no-result {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      color: #94a3b8;
+      font-size: 1rem;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 2rem;
+      transform: translateX(-50%) translateY(1rem);
+      background: #0f172a;
+      color: #fff;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 10;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <pe-icon name="grid" size="28" style="color: #3b82f6;"></pe-icon>
+      Pe 图标库
+    </h1>
+    <div class="subhead">
+      共 <strong id="total-count">0</strong> 个图标 · 当前显示 <strong id="visible-count">0</strong> 个 · 点击图标可复制名称
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <div class="search-box">
+      <pe-icon name="search" size="18"></pe-icon>
+      <input type="text" id="search-input" placeholder="搜索图标名称..." autocomplete="off">
+    </div>
+
+    <div class="icon-grid" id="icon-grid"></div>
+
+    <div class="footer">
+      Pe Icon 组件 · 基于 Lit
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    const ICON_GROUPS = [
+      {
+        id: 'basic',
+        label: '基础状态',
+        names: ['close', 'check', 'arrow-down', 'arrow-up', 'arrow-left', 'arrow-right', 'info', 'warning', 'error', 'success', 'loading', 'search', 'plus', 'minus', 'expand', 'collapse']
+      },
+      {
+        id: 'navigation',
+        label: '导航与操作',
+        names: ['home', 'menu', 'more-horiz', 'more-vert', 'refresh', 'settings', 'delete', 'edit', 'copy', 'download', 'upload']
+      },
+      {
+        id: 'user',
+        label: '用户与状态',
+        names: ['user', 'users', 'lock', 'unlock', 'eye', 'eye-off']
+      },
+      {
+        id: 'file',
+        label: '文件与数据',
+        names: ['file', 'folder', 'calendar', 'time', 'mail', 'link', 'image', 'star', 'star-outline']
+      },
+      {
+        id: 'commerce',
+        label: '电商与支付',
+        names: ['cart', 'cart-outline', 'payment', 'wallet', 'credit-card', 'coupon', 'discount', 'shop', 'store', 'bag', 'bag-outline']
+      },
+      {
+        id: 'taxonomy',
+        label: '分类与标签',
+        names: ['category', 'grid', 'list', 'label', 'tag', 'filter', 'sort', 'bookmark', 'bookmark-filled']
+      },
+      {
+        id: 'common',
+        label: '常用操作与提示',
+        names: ['add', 'remove', 'clear', 'done', 'close-circle', 'check-circle', 'help', 'notification', 'bell', 'chat', 'message', 'share', 'external-link', 'login', 'logout', 'menu-open', 'menu-close']
+      },
+      {
+        id: 'media',
+        label: '媒体与文件',
+        names: ['play', 'pause', 'stop', 'volume', 'volume-off', 'camera', 'video', 'music', 'file-copy', 'file-add', 'file-remove', 'cloud', 'cloud-upload', 'cloud-download']
+      },
+      {
+        id: 'other',
+        label: '其他',
+        names: ['pin', 'location', 'phone', 'email', 'globe', 'flag', 'heart', 'heart-outline', 'thumb-up', 'thumb-down']
+      },
+      {
+        id: 'extended',
+        label: '场景扩展',
+        names: ['empty', 'book-open', 'certificate', 'clipboard', 'chart-bar', 'print', 'save', 'shield', 'receipt', 'package', 'file-text']
+      }
+    ];
+
+    function waitForPeIcon() {
+      return new Promise((resolve, reject) => {
+        let attempts = 0;
+        const check = () => {
+          if (customElements.get('pe-icon')) {
+            resolve();
+            return;
+          }
+          attempts += 1;
+          if (attempts > 100) {
+            reject(new Error('pe-icon 组件加载超时'));
+            return;
+          }
+          setTimeout(check, 50);
+        };
+        check();
+      });
+    }
+
+    async function init() {
+      await waitForPeIcon();
+
+      const PeIconCtor = customElements.get('pe-icon');
+      if (!PeIconCtor || !PeIconCtor.icons) {
+        console.error('无法获取图标数据');
+        document.getElementById('icon-grid').innerHTML = '<div class="no-result">图标数据加载失败，请检查 pe-icon.js</div>';
+        return;
+      }
+
+      const icons = PeIconCtor.icons;
+      const iconNames = Object.keys(icons).sort();
+      const groups = [];
+      const knownNames = new Set();
+
+      ICON_GROUPS.forEach(group => {
+        const names = group.names.filter(name => icons[name]).sort();
+        names.forEach(name => knownNames.add(name));
+        if (names.length) {
+          groups.push({id: group.id, label: group.label, names});
+        }
+      });
+
+      const leftovers = iconNames.filter(name => !knownNames.has(name));
+      if (leftovers.length) {
+        groups.push({id: 'other-uncategorized', label: '未分类', names: leftovers});
+      }
+
+      const totalEl = document.getElementById('total-count');
+      const visibleEl = document.getElementById('visible-count');
+      const filtersEl = document.getElementById('filters');
+      const grid = document.getElementById('icon-grid');
+      const searchInput = document.getElementById('search-input');
+      const toast = document.getElementById('toast');
+      let activeGroup = 'all';
+      let query = '';
+      let toastTimer = 0;
+
+      totalEl.textContent = iconNames.length;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+      }
+
+      function renderFilters() {
+        const allActive = activeGroup === 'all' ? ' active' : '';
+        filtersEl.innerHTML = `
+          <button type="button" class="filter-chip${allActive}" data-group="all">全部 <span>${iconNames.length}</span></button>
+          ${groups.map(group => `
+            <button type="button" class="filter-chip${activeGroup === group.id ? ' active' : ''}" data-group="${group.id}">
+              ${group.label} <span>${group.names.length}</span>
+            </button>
+          `).join('')}
+        `;
+      }
+
+      function renderIcons() {
+        const lowerQuery = query.toLowerCase().trim();
+        const visibleGroups = groups
+          .filter(group => activeGroup === 'all' || group.id === activeGroup)
+          .map(group => ({
+            ...group,
+            names: group.names.filter(name => !lowerQuery || name.toLowerCase().includes(lowerQuery))
+          }))
+          .filter(group => group.names.length);
+
+        const visibleCount = visibleGroups.reduce((sum, group) => sum + group.names.length, 0);
+        visibleEl.textContent = visibleCount;
+
+        if (!visibleCount) {
+          grid.innerHTML = '<div class="no-result">没有找到匹配的图标</div>';
+          return;
+        }
+
+        grid.innerHTML = visibleGroups.map(group => `
+          <div class="group-title">${group.label}<span>${group.names.length} 个</span></div>
+          ${group.names.map(name => `
+            <div class="icon-card" data-icon-name="${name}" title="点击复制图标名称: ${name}">
+              <pe-icon name="${name}" size="32"></pe-icon>
+              <div class="icon-name">${name}</div>
+            </div>
+          `).join('')}
+        `).join('');
+
+        grid.querySelectorAll('.icon-card').forEach(card => {
+          card.addEventListener('click', async () => {
+            const iconName = card.dataset.iconName;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(iconName);
+                showToast(`已复制 ${iconName}`);
+              } else {
+                throw new Error('clipboard unavailable');
+              }
+              card.style.borderColor = '#22c55e';
+              setTimeout(() => {
+                card.style.borderColor = '';
+              }, 300);
+            } catch (err) {
+              const range = document.createRange();
+              range.selectNodeContents(card.querySelector('.icon-name'));
+              const selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              showToast('已选中名称，请手动复制');
+            }
+          });
+        });
+      }
+
+      filtersEl.addEventListener('click', (event) => {
+        const chip = event.target.closest('.filter-chip');
+        if (!chip) return;
+        activeGroup = chip.dataset.group;
+        renderFilters();
+        renderIcons();
+      });
+
+      searchInput.addEventListener('input', (event) => {
+        query = event.target.value;
+        renderIcons();
+      });
+
+      searchInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          searchInput.value = '';
+          query = '';
+          renderIcons();
+        }
+      });
+
+      renderFilters();
+      renderIcons();
+    }
+
+    init().catch(error => {
+      console.error(error);
+      const grid = document.getElementById('icon-grid');
+      if (grid) {
+        grid.innerHTML = '<div class="no-result">图标库加载失败，请刷新页面重试</div>';
+      }
+    });
+  </script>
+</body>
+</html>

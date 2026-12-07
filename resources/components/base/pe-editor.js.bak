@@ -1,0 +1,733 @@
+// components/base/pe-editor.js
+import {html, css} from 'lit';
+
+let _uid = 0;
+const nextId = () => `pe-editor-${++_uid}`;
+
+const DEFAULT_LABEL_WIDTH = '80px';
+
+class PeEditor extends Pe.LitElement {
+    static properties = {
+        // ---- 值 ----
+        value: {type: String},
+        placeholder: {type: String},
+        disabled: {type: Boolean},
+        readonly: {type: Boolean},
+
+        // ---- 表单字段 ----
+        name: {type: String},
+        required: {type: Boolean, reflect: true},
+
+        // ---- label / 错误 ----
+        label: {type: String},
+        labelPosition: {type: String, reflect: true, attribute: 'label-position'},
+        labelWidth: {type: String, attribute: 'label-width'},
+        help: {type: String},
+        error: {type: String},
+        rules: {type: String},
+
+        // ---- 尺寸 ----
+        height: {type: String},
+
+        // ---- 内部状态 ----
+        _activeFormats: {state: true},
+        _linkDialogVisible: {state: true},
+        _linkUrl: {state: true},
+        _linkText: {state: true},
+        _isInternalUpdate: {state: true},
+    };
+
+    static styles = css`
+        :host {
+            display: block;
+            width: 100%;
+            font-family: inherit;
+            --pe-editor-label-width: auto;
+        }
+
+        /* ---- 外层：label + field ---- */
+
+        .pe-editor-root {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        :host([label-position='left']) .pe-editor-root {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+
+        .pe-editor-label {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #303133;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        :host([label-position='left']) .pe-editor-label {
+            flex: 0 0 var(--pe-editor-label-width, auto);
+            width: var(--pe-editor-label-width, auto);
+            max-width: var(--pe-editor-label-width, auto);
+            margin-bottom: 0;
+            margin-right: 8px;
+            justify-content: flex-end;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pe-editor-label.is-required::after {
+            content: '*';
+            color: var(--pe-color-danger, #ef4444);
+            margin-left: 2px;
+            flex-shrink: 0;
+        }
+
+        .pe-editor-field {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---- 原有编辑器样式 ---- */
+
+        .pe-editor {
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .pe-editor:focus-within {
+            border-color: var(--pe-color-primary, #409eff);
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+
+        .pe-editor.is-disabled {
+            background: #f5f7fa;
+            cursor: not-allowed;
+        }
+
+        .pe-editor.is-readonly {
+            border-color: #e4e7ed;
+        }
+
+        :host([error-message]) .pe-editor {
+            border-color: var(--pe-color-danger, #ef4444);
+        }
+
+        .pe-editor-toolbar {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-bottom: 1px solid #e4e7ed;
+            background: #fafafa;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .toolbar-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #606266;
+            padding: 0;
+        }
+
+        .toolbar-btn:hover {
+            background-color: #e8eaed;
+            color: #303133;
+        }
+
+        .toolbar-btn.is-active {
+            background-color: #d9ecff;
+            color: var(--pe-color-primary, #409eff);
+        }
+
+        .toolbar-select {
+            height: 32px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            font-size: 13px;
+            color: #606266;
+            cursor: pointer;
+        }
+
+        .toolbar-select:focus {
+            border-color: var(--pe-color-primary, #409eff);
+        }
+
+        .toolbar-divider {
+            display: inline-block;
+            width: 1px;
+            height: 20px;
+            background-color: #dcdfe6;
+            margin: 0 4px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .pe-editor-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #303133;
+            outline: none;
+            min-height: 100px;
+        }
+
+        .pe-editor-content:empty::before {
+            content: attr(data-placeholder);
+            color: #c0c4cc;
+            pointer-events: none;
+        }
+
+        .pe-editor-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 8px 0;
+        }
+
+        .pe-editor-content a {
+            color: var(--pe-color-primary, #409eff);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+        }
+
+        .pe-editor-content a:hover {
+            border-bottom-color: var(--pe-color-primary, #409eff);
+        }
+
+        .pe-file-attachment {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            margin: 4px 0;
+            background: #f0f2f5;
+            border: 1px solid #e4e7ed;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #606266;
+        }
+
+        .pe-file-icon {
+            font-size: 16px;
+        }
+
+        .pe-file-name {
+            color: var(--pe-color-primary, #409eff);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 200px;
+        }
+
+        /* ---- 辅助/错误信息 ---- */
+
+        .pe-editor-msg {
+            margin-top: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #6b7280;
+        }
+
+        .pe-editor-msg.is-error {
+            color: var(--pe-color-danger, #ef4444);
+        }
+
+        /* ---- 链接弹窗 ---- */
+
+        .pe-link-dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pe-link-dialog {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            width: 420px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        .dialog-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .dialog-field {
+            margin-bottom: 16px;
+        }
+
+        .dialog-field label {
+            display: block;
+            font-size: 13px;
+            color: #606266;
+            margin-bottom: 6px;
+        }
+
+        .dialog-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .dialog-input:focus {
+            border-color: var(--pe-color-primary, #409eff);
+            outline: none;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .dialog-btn {
+            height: 34px;
+            padding: 0 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #dcdfe6;
+            background: #fff;
+        }
+
+        .dialog-btn-confirm {
+            background: var(--pe-color-primary, #409eff);
+            border-color: var(--pe-color-primary, #409eff);
+            color: #fff;
+        }
+
+        .dialog-btn-remove {
+            color: #f56c6c;
+            border-color: #fbc4c4;
+            background: #fef0f0;
+        }
+
+        .pe-editor-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 10px 20px;
+            background: #303133;
+            color: #fff;
+            font-size: 14px;
+            border-radius: 4px;
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        .pe-editor-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    `;
+
+    constructor() {
+        super();
+        this.value = '';
+        this.placeholder = '请输入内容...';
+        this.disabled = false;
+        this.readonly = false;
+
+        this.name = '';
+        this.required = false;
+
+        this.label = '';
+        this.labelPosition = 'top';
+        this.labelWidth = '';
+        this.help = '';
+        this.error = '';
+        this.rules = '';
+
+        this.height = 'auto';
+
+        this._activeFormats = {};
+        this._linkDialogVisible = false;
+        this._linkUrl = '';
+        this._linkText = '';
+        this._isInternalUpdate = false;
+
+        this._editorId = nextId();
+    }
+
+    updated(changedProperties) {
+        // labelWidth 同步到 CSS 变量
+        if (changedProperties.has('labelWidth') || changedProperties.has('labelPosition')) {
+            if (this.labelWidth) {
+                this.style.setProperty('--pe-editor-label-width', this.labelWidth);
+            } else if (this.labelPosition === 'left') {
+                this.style.setProperty('--pe-editor-label-width', DEFAULT_LABEL_WIDTH);
+            } else {
+                this.style.removeProperty('--pe-editor-label-width');
+            }
+        }
+
+        // value 变化且非内部输入时，同步到 DOM
+        if (changedProperties.has('value') && !this._isInternalUpdate) {
+            const editor = this.renderRoot?.querySelector('.pe-editor-content');
+            if (editor && editor.innerHTML !== (this.value || '')) {
+                const selection = window.getSelection();
+                let range = null;
+                if (selection && selection.rangeCount > 0) {
+                    range = selection.getRangeAt(0);
+                }
+
+                editor.innerHTML = this.value || '';
+
+                if (range) {
+                    try {
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                    } catch (e) { /* ignore */
+                    }
+                }
+            }
+        }
+
+        this._isInternalUpdate = false;
+    }
+
+    // ==================== 事件 ====================
+
+    _handleInput(e) {
+        const newValue = e.target.innerHTML;
+
+        this._isInternalUpdate = true;
+        this.value = newValue;
+
+        // 统一事件：pe-input / pe-change
+        Pe.emit(this, 'pe-input', {name: this.name, value: this.value});
+        Pe.emit(this, 'pe-change', {name: this.name, value: this.value});
+    }
+
+    _execCommand(command, value = null) {
+        if (this.disabled || this.readonly) return;
+
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        editor?.focus();
+
+        document.execCommand(command, false, value);
+
+        if (editor) {
+            this._handleInput({target: editor});
+        }
+        this._updateActiveFormats();
+    }
+
+    _handleKeydown(e) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            this._execCommand(e.shiftKey ? 'outdent' : 'indent');
+        }
+    }
+
+    _handlePaste(e) {
+        const items = e.clipboardData?.items;
+        if (items) {
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    e.preventDefault();
+                    const blob = items[i].getAsFile();
+                    this._uploadImage(blob);
+                }
+            }
+        }
+    }
+
+    _handleDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+            Array.from(files).forEach((file) => {
+                if (file.type.startsWith('image/')) {
+                    this._uploadImage(file);
+                }
+            });
+        }
+    }
+
+    _updateActiveFormats() {
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        if (document.activeElement !== editor) return;
+
+        this._activeFormats = {
+            bold: document.queryCommandState('bold'),
+            italic: document.queryCommandState('italic'),
+            underline: document.queryCommandState('underline'),
+            strikeThrough: document.queryCommandState('strikeThrough'),
+            insertUnorderedList: document.queryCommandState('insertUnorderedList'),
+            insertOrderedList: document.queryCommandState('insertOrderedList'),
+        };
+    }
+
+    _showLinkDialog() {
+        const selection = window.getSelection();
+        if (selection.rangeCount > 0) {
+            this._savedRange = selection.getRangeAt(0).cloneRange();
+            this._linkText = selection.toString();
+        }
+        this._linkUrl = '';
+        this._linkDialogVisible = true;
+    }
+
+    _insertLink() {
+        if (!this._linkUrl) return;
+
+        if (this._savedRange) {
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(this._savedRange);
+        }
+
+        const text =
+            window.getSelection().toString() || this._linkText || this._linkUrl;
+        const linkHtml = `<a href="${this._linkUrl}" target="_blank">${text}</a>`;
+        this._execCommand('insertHTML', linkHtml);
+
+        this._linkDialogVisible = false;
+        this._savedRange = null;
+    }
+
+    _handleFileSelect(e) {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            Array.from(files).forEach((file) => {
+                if (file.type.startsWith('image/')) {
+                    this._uploadImage(file);
+                } else {
+                    this._execCommand('insertHTML', `<div>[附件: ${file.name}]</div>`);
+                }
+            });
+        }
+        e.target.value = '';
+    }
+
+    _uploadImage(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const imgHtml = `<img src="${e.target.result}" style="max-width:100%; height:auto;" />`;
+            this._execCommand('insertHTML', imgHtml);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ==================== 公共方法 ====================
+
+    getText() {
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        return editor ? editor.innerText : '';
+    }
+
+    getHTML() {
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        return editor ? editor.innerHTML : '';
+    }
+
+    clear() {
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        if (editor) {
+            editor.innerHTML = '';
+            this._handleInput({target: editor});
+        }
+    }
+
+    reset() {
+        this.value = '';
+        this.error = '';
+        const editor = this.renderRoot?.querySelector('.pe-editor-content');
+        if (editor) editor.innerHTML = '';
+    }
+
+    focus() {
+        this.renderRoot?.querySelector('.pe-editor-content')?.focus();
+    }
+
+    blur() {
+        this.renderRoot?.querySelector('.pe-editor-content')?.blur();
+    }
+
+    // ==================== 渲染 ====================
+
+    renderLabel() {
+        if (!this.label) return null;
+        return html`
+            <label
+                    class="pe-editor-label ${this.required ? 'is-required' : ''}"
+                    @click=${() => this.focus()}
+            >
+                ${this.label}
+            </label>
+        `;
+    }
+
+    renderMessage() {
+        const msg = this.error || this.help;
+        if (!msg) return null;
+        return html`
+            <div class="pe-editor-msg ${this.error ? 'is-error' : ''}">
+                ${msg}
+            </div>
+        `;
+    }
+
+    render() {
+        const isActive = (fmt) => (this._activeFormats[fmt] ? 'is-active' : '');
+
+        return html`
+            <div class="pe-editor-root">
+                ${this.renderLabel()}
+
+                <div class="pe-editor-field">
+                    <div class="pe-editor ${this.disabled ? 'is-disabled' : ''} ${this.readonly ? 'is-readonly' : ''}">
+                        ${!this.readonly
+                                ? html`
+                                    <div class="pe-editor-toolbar">
+                                        <select
+                                                class="toolbar-select"
+                                                @change="${(e) => this._execCommand('formatBlock', e.target.value)}"
+                                        >
+                                            <option value="P">正文</option>
+                                            <option value="H1">标题 1</option>
+                                            <option value="H2">标题 2</option>
+                                            <option value="H3">标题 3</option>
+                                        </select>
+                                        <span class="toolbar-divider"></span>
+
+                                        <button class="toolbar-btn ${isActive('bold')}"
+                                                @click="${() => this._execCommand('bold')}" title="加粗"><b>B</b>
+                                        </button>
+                                        <button class="toolbar-btn ${isActive('italic')}"
+                                                @click="${() => this._execCommand('italic')}" title="斜体"><i>I</i>
+                                        </button>
+                                        <button class="toolbar-btn ${isActive('underline')}"
+                                                @click="${() => this._execCommand('underline')}" title="下划线"><u>U</u>
+                                        </button>
+                                        <button class="toolbar-btn ${isActive('strikeThrough')}"
+                                                @click="${() => this._execCommand('strikeThrough')}" title="删除线">
+                                            <s>S</s></button>
+                                        <span class="toolbar-divider"></span>
+
+                                        <button class="toolbar-btn ${isActive('insertUnorderedList')}"
+                                                @click="${() => this._execCommand('insertUnorderedList')}"
+                                                title="无序列表">☰
+                                        </button>
+                                        <button class="toolbar-btn ${isActive('insertOrderedList')}"
+                                                @click="${() => this._execCommand('insertOrderedList')}"
+                                                title="有序列表">1.
+                                        </button>
+                                        <span class="toolbar-divider"></span>
+
+                                        <button class="toolbar-btn" @click="${() => this._showLinkDialog()}"
+                                                title="插入链接">🔗
+                                        </button>
+                                        <button class="toolbar-btn"
+                                                @click="${() => this.renderRoot.querySelector('.file-input').click()}"
+                                                title="上传图片/文件">
+                                            <pe-icon name="thumb-up"></pe-icon>
+                                        </button>
+                                        <input class="file-input" type="file" accept="image/*,.pdf,.doc,.docx"
+                                               @change="${this._handleFileSelect}"/>
+                                    </div>
+                                `
+                                : ''}
+
+                        <div
+                                class="pe-editor-content"
+                                contenteditable="${!this.disabled && !this.readonly}"
+                                data-placeholder="${this.placeholder}"
+                                @input="${this._handleInput}"
+                                @keydown="${this._handleKeydown}"
+                                @mouseup="${this._updateActiveFormats}"
+                                @keyup="${this._updateActiveFormats}"
+                                @paste="${this._handlePaste}"
+                                @drop="${this._handleDrop}"
+                                @dragover="${(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                }}"
+                        ></div>
+                    </div>
+
+                    ${this.renderMessage()}
+                </div>
+            </div>
+
+            ${this._linkDialogVisible
+                    ? html`
+                        <div class="pe-link-dialog-overlay" @click="${() => (this._linkDialogVisible = false)}">
+                            <div class="pe-link-dialog" @click="${(e) => e.stopPropagation()}">
+                                <div class="dialog-title">插入链接</div>
+                                <div class="dialog-field">
+                                    <label>链接地址</label>
+                                    <input class="dialog-input" .value="${this._linkUrl}"
+                                           @input="${(e) => (this._linkUrl = e.target.value)}"
+                                           placeholder="https://..."/>
+                                </div>
+                                <div class="dialog-field">
+                                    <label>显示文字</label>
+                                    <input class="dialog-input" .value="${this._linkText}"
+                                           @input="${(e) => (this._linkText = e.target.value)}"
+                                           placeholder="点击跳转..."/>
+                                </div>
+                                <div class="dialog-actions">
+                                    <button class="dialog-btn" @click="${() => (this._linkDialogVisible = false)}">
+                                        取消
+                                    </button>
+                                    <button class="dialog-btn dialog-btn-confirm" @click="${() => this._insertLink()}">
+                                        确定
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                    : ''}
+        `;
+    }
+}
+
+Pe.define('pe-editor', PeEditor);

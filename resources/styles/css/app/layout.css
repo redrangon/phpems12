@@ -1,0 +1,97 @@
+/* 电脑端前台公共布局样式
+ * 仅放各模块 Layout 共用、与具体业务无关的样式。
+ */
+
+.header .container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* 导航菜单整体靠右，右侧用户区紧随其后 */
+.header .nav {
+    margin-left: auto;
+}
+
+.page-main {
+    width: 100%;
+    max-width: 1320px;
+    margin: 10px auto;
+}
+
+/* 头部右侧用户区：已登录显示头像+用户名+退出，未登录显示登录按钮 */
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: 40px;
+}
+
+.header-user-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.header-user-link:hover .header-user-name {
+    text-decoration: underline;
+}
+
+.header-user-avatar {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+}
+
+.header-user-avatar-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.header-user-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 登录按钮：白底胶囊，走 pe-button 的定制钩子 */
+.header-user-login {
+    display: inline-flex;
+    text-decoration: none;
+}
+
+.header-user-login-button {
+    --pe-button-bg: #ffffff;
+    --pe-button-bg-hover: #e3f2ee;
+    --pe-border-color: #ffffff;
+    --pe-text-color: #0f766e;
+    --pe-font-size: 14px;
+    --pe-font-weight: 600;
+    --pe-border-radius: 16px;
+    --pe-spacing-sm: 5px;
+    --pe-spacing-lg: 16px;
+}
+
+/* 退出按钮：深色底上的描边胶囊 */
+.header-user-logout {
+    --pe-button-bg: transparent;
+    --pe-button-bg-hover: rgba(255, 255, 255, 0.16);
+    --pe-border-color: rgba(255, 255, 255, 0.5);
+    --pe-text-color: #ffffff;
+    --pe-font-size: 14px;
+    --pe-border-radius: 16px;
+    --pe-spacing-sm: 5px;
+    --pe-spacing-lg: 14px;
+}

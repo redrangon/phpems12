@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机端组件预览</title>
+    <base href="/compe12/">
+    <style>
+        body {
+            margin: 0;
+            background: #eef2f7;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #1f2937;
+        }
+        .phone-shell {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+            box-sizing: border-box;
+            padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+        }
+        .demo-content {
+            padding: 18px 16px 90px;
+        }
+        .demo-title {
+            margin: 0 0 12px;
+            font-size: 20px;
+        }
+        .demo-card {
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #eef0f3;
+            border-radius: 12px;
+            background: #fafbfc;
+        }
+        .demo-card h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+        .demo-card p {
+            margin: 0;
+            color: #8a94a6;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .demo-open {
+            height: 40px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 999px;
+            background: #1677ff;
+            color: #fff;
+            font-size: 13px;
+        }
+    </style>
+    <script type="importmap">
+        {
+          "imports": {
+            "lit": "./resources/components/core/lit.min.js",
+            "lit/directives/class-map.js": "./resources/components/core/lit.min.js",
+            "lit/directives/unsafe-html.js": "./resources/components/core/lit.min.js"
+          }
+        }
+    </script>
+    <script type="module" src="./resources/components/core/pe-core.js"></script>
+    <script type="module" src="./resources/components/base/pe-icon.js"></script>
+    <script type="module" src="./resources/components/module/phone.base.js"></script>
+</head>
+<body>
+<div class="phone-shell">
+    <pe-phone-header title="手机端组件预览" subtitle="phone components"></pe-phone-header>
+
+    <main class="demo-content">
+        <h1 class="demo-title">phone 组件预览</h1>
+
+        <section class="demo-card">
+            <h3>顶部导航</h3>
+            <p>pe-phone-header：标题居中、返回按钮、左右插槽、更多菜单。</p>
+        </section>
+
+        <section class="demo-card">
+            <h3>底部图标 TabBar</h3>
+            <p>pe-phone-tabbar：图标在上、文字在下，选中项蓝色。</p>
+        </section>
+
+        <section class="demo-card">
+            <h3>胶囊分段 Tabs</h3>
+            <pe-phone-tabs type="capsule" active-key="all">
+                <pe-phone-tab-pane key="all" label="全部订单">
+                    <p style="margin: 10px 0 0; color: #8a94a6; font-size: 13px;">全部订单内容区</p>
+                </pe-phone-tab-pane>
+                <pe-phone-tab-pane key="todo" label="待办事项">
+                    <p style="margin: 10px 0 0; color: #8a94a6; font-size: 13px;">待办事项内容区</p>
+                </pe-phone-tab-pane>
+            </pe-phone-tabs>
+        </section>
+
+        <section class="demo-card">
+            <h3>横向 Tabs</h3>
+            <pe-phone-tabs active-key="exam">
+                <pe-phone-tab-pane key="exam" label="正式考试">
+                    <p style="margin: 10px 0 0; color: #8a94a6; font-size: 13px;">正式考试内容区</p>
+                </pe-phone-tab-pane>
+                <pe-phone-tab-pane key="history" label="考试记录">
+                    <p style="margin: 10px 0 0; color: #8a94a6; font-size: 13px;">考试记录内容区</p>
+                </pe-phone-tab-pane>
+                <pe-phone-tab-pane key="notice" label="考试须知">
+                    <p style="margin: 10px 0 0; color: #8a94a6; font-size: 13px;">考试须知内容区</p>
+                </pe-phone-tab-pane>
+            </pe-phone-tabs>
+        </section>
+
+        <section class="demo-card">
+            <h3>卡片表格</h3>
+            <pe-phone-table id="phoneTable" selectable></pe-phone-table>
+        </section>
+
+        <section class="demo-card">
+            <h3>底部选择器</h3>
+            <pe-phone-select id="phoneSelect" label="考试科目" title="选择考试科目" clearable></pe-phone-select>
+        </section>
+
+        <section class="demo-card">
+            <h3>级联选择</h3>
+            <pe-phone-cascader id="phoneCascader" title="选择地区" clearable></pe-phone-cascader>
+        </section>
+
+        <section class="demo-card">
+            <h3>动作面板</h3>
+            <pe-phone-dropdown id="phoneDropdown" title="更多操作"></pe-phone-dropdown>
+        </section>
+
+        <section class="demo-card">
+            <h3>日期选择</h3>
+            <pe-phone-date-picker id="phoneDate" label="考试日期" clearable></pe-phone-date-picker>
+        </section>
+
+        <section class="demo-card">
+            <h3>树形列表</h3>
+            <pe-phone-tree id="phoneTree"></pe-phone-tree>
+        </section>
+
+        <section class="demo-card">
+            <h3>树选择</h3>
+            <pe-phone-tree-select id="phoneTreeSelect" title="选择章节" multiple show-checkbox></pe-phone-tree-select>
+        </section>
+
+        <section class="demo-card">
+            <h3>复选树</h3>
+            <pe-phone-checkbox-tree id="phoneCheckboxTree" label="选择知识点"></pe-phone-checkbox-tree>
+        </section>
+
+        <section class="demo-card">
+            <h3>日历</h3>
+            <pe-phone-calendar id="phoneCalendar"></pe-phone-calendar>
+        </section>
+
+        <section class="demo-card">
+            <h3>课程目录</h3>
+            <pe-phone-course-tree id="phoneCourseTree"></pe-phone-course-tree>
+        </section>
+
+        <section class="demo-card">
+            <h3>课程内容</h3>
+            <pe-phone-course-page id="phoneCoursePage"></pe-phone-course-page>
+        </section>
+
+        <section class="demo-card">
+            <h3>穿梭选择</h3>
+            <pe-phone-transfer id="phoneTransfer" filterable></pe-phone-transfer>
+        </section>
+
+        <section class="demo-card">
+            <h3>栅格</h3>
+            <pe-phone-grid columns="2" gap="10px">
+                <div class="demo-card" style="margin:0;">细胞结构</div>
+                <div class="demo-card" style="margin:0;">植物组织</div>
+                <div class="demo-card" style="margin:0;">光合作用</div>
+                <div class="demo-card" style="margin:0;">呼吸作用</div>
+            </pe-phone-grid>
+        </section>
+
+        <section class="demo-card">
+            <h3>加载更多</h3>
+            <pe-phone-pagination current="1" page-size="10" total="30"></pe-phone-pagination>
+        </section>
+
+        <section class="demo-card">
+            <h3>底部弹层</h3>
+            <p>pe-phone-sheet：替代桌面 modal/drawer。</p>
+            <button class="demo-open" id="openSheet" type="button">打开弹层</button>
+        </section>
+    </main>
+
+    <pe-phone-tabbar id="phoneTabbar"></pe-phone-tabbar>
+
+    <pe-phone-sheet id="phoneSheet" title="选择支付方式" height="auto">
+        <div style="padding: 4px 0 8px;">
+            <p style="margin: 0 0 14px; color: #8a94a6; font-size: 13px;">请选择一种支付方式</p>
+            <div class="demo-card" style="margin-bottom: 10px;">支付宝</div>
+            <div class="demo-card" style="margin-bottom: 0;">微信支付</div>
+        </div>
+        <button slot="footer" class="demo-open" type="button" id="closeSheet">关闭</button>
+    </pe-phone-sheet>
+</div>
+
+<script type="module">
+    const tabbar = document.getElementById('phoneTabbar');
+    tabbar.items = [
+        {index: 'user', label: '我的', icon: 'user'},
+        {index: 'course', label: '课程', icon: 'grid'},
+        {index: 'exam', label: '考试', icon: 'edit', dot: true},
+        {index: 'news', label: '新闻', icon: 'file'},
+    ];
+    tabbar.activeIndex = 'user';
+
+    const table = document.getElementById('phoneTable');
+    table.columns = [
+        {key: 'title', title: '课程名称', primary: true},
+        {key: 'teacher', title: '讲师'},
+        {key: 'price', title: '价格'},
+        {key: 'status', title: '状态'},
+    ];
+    table.data = [
+        {id: 1, title: '人工智能基础', teacher: '李老师', price: '¥199', status: '已报名'},
+        {id: 2, title: 'PHPEMS LITE 实战', teacher: '王老师', price: '¥99', status: '学习中'},
+    ];
+    table.rowKey = 'id';
+
+    document.getElementById('phoneSelect').options = [
+        {label: '植物学', value: 'botany'},
+        {label: '动物学', value: 'zoology'},
+        {label: '生物化学', value: 'biochemistry'},
+    ];
+    document.getElementById('phoneSelect').value = 'botany';
+
+    document.getElementById('phoneCascader').options = [
+        {
+            label: '河南', value: 'henan', children: [
+                {label: '新乡', value: 'xinxiang', children: [
+                    {label: '红旗区', value: 'hongqi'},
+                    {label: '卫滨区', value: 'weibin'},
+                ]},
+                {label: '郑州', value: 'zhengzhou'},
+            ],
+        },
+        {
+            label: '北京', value: 'beijing', children: [
+                {label: '海淀区', value: 'haidian'},
+                {label: '朝阳区', value: 'chaoyang'},
+            ],
+        },
+    ];
+    document.getElementById('phoneCascader').value = ['henan', 'xinxiang', 'hongqi'];
+
+    document.getElementById('phoneDropdown').items = [
+        {label: '编辑资料', value: 'edit', icon: 'edit'},
+        {label: '查看记录', value: 'history', icon: 'file'},
+        {divider: true},
+        {label: '退出登录', value: 'logout', danger: true},
+    ];
+
+    document.getElementById('phoneDate').value = '2026-11-17';
+
+    const treeData = [
+        {
+            id: 'chapter-1', label: '植物学基础', children: [
+                {id: '1-1', label: '细胞的结构与功能'},
+                {id: '1-2', label: '植物的组织'},
+            ],
+        },
+        {
+            id: 'chapter-2', label: '植物生理', children: [
+                {id: '2-1', label: '光合作用'},
+                {id: '2-2', label: '呼吸作用'},
+            ],
+        },
+    ];
+    const tree = document.getElementById('phoneTree');
+    tree.data = treeData;
+    tree.defaultExpandAll = true;
+    tree.selectedKeys = ['1-1'];
+    tree.multiple = true;
+
+    const treeSelect = document.getElementById('phoneTreeSelect');
+    treeSelect.options = treeData;
+    treeSelect.value = ['1-1'];
+    treeSelect.defaultExpandAll = true;
+
+    const checkboxTree = document.getElementById('phoneCheckboxTree');
+    checkboxTree.data = treeData;
+    checkboxTree.value = ['1-1'];
+    checkboxTree.defaultExpandAll = true;
+
+    document.getElementById('phoneCalendar').value = '2026-11-17';
+
+    const courseTree = document.getElementById('phoneCourseTree');
+    courseTree.data = [
+        {
+            id: 'course-1', label: '第一章 植物细胞', progress: '3/5', children: [
+                {id: 'course-1-1', label: '细胞的结构与功能', progress: '1/2', practice: true},
+                {id: 'course-1-2', label: '植物的组织', progress: '1/1'},
+            ],
+        },
+        {
+            id: 'course-2', label: '第二章 植物生理', progress: {done: 1, total: 3}, children: [
+                {id: 'course-2-1', label: '光合作用', practice: true},
+                {id: 'course-2-2', label: '呼吸作用'},
+            ],
+        },
+    ];
+    courseTree.defaultExpandAll = true;
+    courseTree.activeKey = 'course-1-1';
+
+    document.getElementById('phoneCoursePage').course = {
+        coursetitle: '光合作用',
+        coursemeta: '第二章 · 植物生理 · 约 12 分钟',
+        coursetype: 'md',
+        coursedescribe: '## 光合作用\n\n绿色植物通过叶绿体，利用光能，把二氧化碳和水转化成储存能量的有机物，并释放氧气。\n\n- 光反应：水的光解、ATP 的合成\n- 暗反应：二氧化碳的固定与还原\n\n> 手机端课程正文保持单列阅读，图片和视频自适应宽度。',
+    };
+
+    const transfer = document.getElementById('phoneTransfer');
+    transfer.data = [
+        {key: 'cell', label: '细胞的结构与功能'},
+        {key: 'tissue', label: '植物的组织'},
+        {key: 'photo', label: '光合作用'},
+        {key: 'respire', label: '呼吸作用'},
+        {key: 'water', label: '水分的吸收与运输'},
+    ];
+    transfer.value = ['cell'];
+    transfer.titles = ['选择知识点', '已选知识点'];
+
+    const sheet = document.getElementById('phoneSheet');
+    document.getElementById('openSheet').addEventListener('click', () => {
+        sheet.open = true;
+    });
+    document.getElementById('closeSheet').addEventListener('click', () => {
+        sheet.open = false;
+    });
+</script>
+</body>
+</html>

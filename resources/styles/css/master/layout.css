@@ -1,0 +1,275 @@
+/* PHPEMS 后台公共布局样式
+ * 从 app/{模块}/Tpls/Master/LayOut.tpl 的内联 <style> 提取，9 个模块后台共用。
+ * 修改后所有后台页面即时生效（模板编译缓存不影响外部 css）。 */
+
+html.pe-booting body {
+    visibility: hidden;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 全局样式微调 */
+.section {
+    background: #fff;
+    padding: 20px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.section-title {
+    margin-top: 0;
+    font-size: 16px;
+    color: #303133;
+    border-bottom: 1px solid #ebeef5;
+    padding-bottom: 10px;
+}
+
+.section-row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+label {
+    width: 100px;
+    text-align: right;
+    color: #606266;
+    font-size: 14px;
+}
+
+.output-box {
+    background: #f4f4f5;
+    border: 1px solid #e9e9eb;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #909399;
+    min-height: 20px;
+}
+
+.breadcrumb {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 12px;
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-top: 10px;
+    padding: 20px 30px;
+}
+
+.pe-editor-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.pe-editor-toolbar {
+    border: 1px solid var(--pe-border-color, #e5e7eb);
+    border-bottom: none;
+}
+
+.pe-editor-content {
+    border: 1px solid var(--pe-border-color, #e5e7eb);
+    height: 300px;
+    overflow-y: auto;
+}
+
+.pe-editor-msg {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.pe-editor-msg.is-error {
+    color: var(--pe-color-danger, #ef4444);
+}
+
+/* ===== 后台顶栏用户区域（LayOut 共用） ===== */
+/* pe-theme.css 生效后 --pe-font-size-sm(12px) 会穿透 shadow DOM 把下拉项压小，此处恢复为常规 14px */
+#userDropdown {
+    --pe-font-size-sm: 14px;
+}
+
+.pe-user-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    cursor: pointer;
+    padding: 0 6px;
+    user-select: none;
+}
+
+.pe-user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.pe-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pe-user-name {
+    font-size: 14px;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pe-user-sep {
+    height: 1px;
+    background: var(--pe-border-color, #e5e7eb);
+    margin: 4px 0;
+}
+
+/* ===== 章节管理页（Exam/Master/Section） ===== */
+/* 卡片头：左标题+科目，右工具按钮 */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.section-head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+}
+
+.section-head-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.section-head-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 查询/新增/删除 工具条 */
+.section-toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0 0 12px 0;
+}
+
+.section-toolbar-gap {
+    flex: 1 1 auto;
+}
+
+/* 表格外层兜底：列宽不足时表格内部横向滚动，不撑破卡片 */
+.section-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* 批量导入弹窗 */
+.import-note {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #4b5563;
+    background: #f6f8f8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+
+.import-note p {
+    margin: 0;
+}
+
+.import-note code {
+    background: #e8efee;
+    border-radius: 4px;
+    padding: 0 4px;
+}
+
+.import-preview {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.9;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #374151;
+}
+
+.import-preview-title {
+    font-weight: 600;
+}
+
+.import-preview-list {
+    color: #6b7280;
+    word-break: break-all;
+}
+
+.import-preview.error {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.import-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+}
+
+/* AI 提示词弹窗 */
+.prompt-note {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #6b7280;
+    margin: 0 0 10px;
+}
+
+.prompt-note code {
+    background: #e8efee;
+    border-radius: 4px;
+    padding: 0 4px;
+}
+
+.prompt-text {
+    white-space: pre-wrap;
+    font-family: ui-monospace, Consolas, "Microsoft YaHei", monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    background: #f8faf9;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 16px;
+    max-height: 46vh;
+    overflow: auto;
+    margin: 0 0 12px;
+}
+
+.prompt-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+}

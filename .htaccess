@@ -1,0 +1,55 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    RewriteBase /compe12
+
+    # ==========================================================
+    # 0. 例外：Let's Encrypt / ACME 校验目录
+    # ==========================================================
+    RewriteRule ^\.well-known/ - [L]
+
+    # ==========================================================
+    # 1. 静态资源白名单（必须位于下方拒绝规则之前）
+    # ==========================================================
+    # 附件/人脸目录下的脚本一律拒绝执行：即使被旁路写入 .php，
+    # 也不进入 PHP 处理器（纵深防御，正常上传链路不会产出这些后缀）。
+    RewriteRule ^storage/(attach|face)/.*\.(php[0-9]?|phtml|phar|pht|phps)$ - [F,L]
+
+    # 前端组件、样式、字体（该目录已确认不含 PHP 文件）
+    RewriteRule ^resources/ - [L]
+
+    # 业务上传附件（公开可访问）
+    RewriteRule ^storage/attach/public/ - [L]
+
+    # TODO 人脸照片临时放行（前端目前直接 <img> 引用），
+    #      待改造为控制器输出后，删除下面这一行即可封禁 storage/face/
+    RewriteRule ^storage/face/ - [L]
+
+    RewriteRule ^(robots\.txt|sitemap\.xml|favicon\.ico)$ - [L]
+
+    # ==========================================================
+    # 2. 拒绝敏感后缀（源码、配置、备份、日志、证书、文档）
+    # ==========================================================
+    RewriteRule \.(sql|md|tpl|log|crt|key|pem|ini|conf|bak|old|swp|sh|bat|cmd|ps1|lock|json|ya?ml|html?)$ - [F,L]
+
+    # ==========================================================
+    # 3. 拒绝点文件 / 点目录（.git、.idea、.env、.gitignore）
+    # ==========================================================
+    RewriteRule (^|/)\. - [F,L]
+
+    # ==========================================================
+    # 4. 拒绝源码与运维目录
+    #    storage 下的 attach/public、face 已在上方白名单放行
+    # ==========================================================
+    RewriteRule ^(app|lib|boot|vendor|cli|task|sandbox|secret|storage|logs|doc|skill)(/|$) - [F,L]
+
+    # ==========================================================
+    # 5. 动态入口：其余请求交给 index.php
+    # ==========================================================
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>

@@ -1,0 +1,46 @@
+:root {
+  --pe-color-primary: #02756e;
+  --pe-color-primary-hover: #02756e;
+  --pe-color-primary-light: #eef2ff;
+  --pe-color-success: #16a34a;
+  --pe-color-warning: #f59e0b;
+  --pe-color-danger: #dc2626;
+  --pe-color-info: #0ea5e9;
+
+  --pe-text-color: #1f2937;
+  --pe-text-secondary: #6b7280;
+  --pe-text-disabled: #9ca3af;
+
+  --pe-bg-color: #ffffff;
+  --pe-bg-hover: #f9fafb;
+  --pe-bg-active: #f3f4f6;
+
+  --pe-border-color: #e5e7eb;
+  --pe-border-radius: 8px;
+
+  --pe-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pe-font-size: 14px;
+  --pe-font-size-sm: 12px;
+  --pe-font-size-lg: 16px;
+
+  --pe-spacing-xs: 4px;
+  --pe-spacing-sm: 8px;
+  --pe-spacing-md: 12px;
+  --pe-spacing-lg: 16px;
+  --pe-spacing-xl: 24px;
+
+  --pe-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --pe-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  --pe-transition: 0.2s ease;
+}
+
+.pe-dark {
+  --pe-text-color: #f3f4f6;
+  --pe-text-secondary: #9ca3af;
+  --pe-bg-color: #1f2937;
+  --pe-bg-hover: #374151;
+  --pe-bg-active: #4b5563;
+  --pe-border-color: #4b5563;
+  --pe-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}

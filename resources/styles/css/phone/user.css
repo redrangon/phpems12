@@ -1,0 +1,679 @@
+/* 手机端用户中心页面公共样式（Index / Course / Exam / Cert / Profile 等） */
+
+body {
+    background: #edf4f1;
+}
+
+.phone-shell {
+    background: #fff;
+    box-shadow: 0 0 24px rgba(6, 95, 70, 0.08);
+}
+
+.phone-main {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    background: #f3f5f8;
+}
+
+/* 页面卡片统一使用 pe-card */
+pe-card {
+    display: block;
+    margin-bottom: 14px;
+    --pe-border-radius: 12px;
+    --pe-card-body-padding: 16px;
+    --pe-card-body-font-size: 16px;
+    --pe-card-header-padding: 14px 16px;
+    --pe-card-header-font-size: 18px;
+    --pe-card-header-font-weight: 500;
+}
+
+pe-card.item-card {
+    margin-bottom: 0;
+    --pe-border-radius: 10px;
+    --pe-card-body-padding: 12px;
+    --pe-card-body-font-size: 16px;
+    --pe-card-wrapper-border: #e5e7eb;
+    --pe-card-wrapper-shadow: none;
+    cursor: pointer;
+}
+
+pe-card.item-card:focus-visible {
+    outline: 2px solid rgba(15, 118, 110, 0.35);
+    outline-offset: 2px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.card-heading small {
+    color: #9ca3af;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.page-actions {
+    display: flex;
+    justify-content: center;
+    margin: 2px 0 12px;
+}
+
+.list-stack {
+    display: grid;
+    gap: 12px;
+}
+
+.more-wrap {
+    margin-top: 12px;
+}
+
+.skeleton,
+.empty {
+    padding: 24px 10px;
+    color: #9ca3af;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #ecfdf5;
+    color: var(--phone-green);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-card .profile-head {
+    align-items: flex-start;
+}
+
+.profile-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+}
+
+.profile-name h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.status-pill {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.status-pill.status-3 {
+    background: #ecfdf5;
+    color: var(--phone-green);
+}
+
+.status-pill.status-1 {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.status-pill.status-2 {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.profile-meta {
+    color: #9ca3af;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.points-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.points-value {
+    color: #d97706;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.points-unit {
+    margin-left: 3px;
+    color: #9ca3af;
+    font-size: 16px;
+}
+
+.points-hint {
+    display: block;
+    margin-top: 3px;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.plan-list {
+    display: grid;
+    gap: 9px;
+}
+
+.plan-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #f1f5f9;
+    border-radius: 9px;
+    background: #fafafa;
+    cursor: pointer;
+}
+
+.plan-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 76px;
+    width: 76px;
+    height: 60px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #134e4a, #0f766e);
+    color: #d1fae5;
+    font-size: 14px;
+}
+
+.plan-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.plan-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-info h4 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 3px;
+    color: #065f46;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+
+.plan-info span {
+    color: #9ca3af;
+    font-size: 16px;
+}
+
+.btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--phone-green);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.btn-primary[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    color: #374151;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.hint {
+    margin: 9px 0 0;
+    color: #9ca3af;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* 个人中心快捷入口 */
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 0 14px;
+    border: 1px solid var(--phone-line);
+    border-radius: 10px;
+    background: #fafafa;
+    color: var(--phone-green-dark);
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.quick-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: inherit;
+    font-size: inherit;
+}
+
+.quick-label pe-icon {
+    color: var(--phone-green);
+}
+
+.quick-arrow {
+    display: inline-flex;
+    color: #6b7280;
+    font-size: 16px;
+}
+
+/* 积分充值 */
+.recharge-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.recharge-option {
+    padding: 14px 8px;
+    border: 1px solid var(--phone-line);
+    border-radius: 8px;
+    background: #fff;
+    color: #374151;
+    font-size: 16px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.recharge-option.active {
+    border-color: var(--phone-green);
+    background: #ecfdf5;
+    color: var(--phone-green-dark);
+}
+
+.recharge-option strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.recharge-hint {
+    margin: 0 0 11px;
+}
+
+.recharge-summary {
+    margin: 14px 0 12px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.recharge-summary strong {
+    color: #374151;
+    font-weight: 500;
+}
+
+.pay-actions {
+    display: grid;
+    gap: 10px;
+}
+
+.pay-actions button {
+    min-height: 48px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #374151;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.pay-actions .alipay {
+    border-color: #1677ff;
+    color: #1677ff;
+}
+
+.pay-actions .wechat {
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+.wechat-result {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed #d1d5db;
+    border-radius: 8px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: break-all;
+}
+
+.wechat-result a {
+    color: var(--phone-green);
+}
+
+/* 用户中心通用表单 */
+.user-form {
+    --pe-font-size: 16px;
+    --pe-input-control-height: 48px;
+    --pe-input-control-padding: 0 12px;
+    --pe-border-color: #d1d5db;
+    --pe-border-radius: 8px;
+    --pe-bg-active: #f9fafb;
+    --pe-text-color: #1f2937;
+    --pe-color-primary: var(--phone-green);
+    --pe-color-primary-hover: var(--phone-green-dark);
+    --pe-color-primary-light: rgba(15, 118, 110, 0.09);
+}
+
+.user-form .photo-field {
+    margin-bottom: 0;
+}
+
+/* 信息修改 */
+.verify-tip {
+    margin: 0 0 14px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.verify-tip-3 {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.verify-tip-1 {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.verify-tip-2 {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.photo-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.photo-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 116px;
+    overflow: hidden;
+    border: 1px solid var(--phone-line);
+    border-radius: 8px;
+    background: #fafafa;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-actions {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--phone-green);
+    border-radius: 8px;
+    color: var(--phone-green);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.file-button input {
+    display: none;
+}
+
+.photo-help {
+    display: block;
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.gender-group {
+    width: 100%;
+}
+
+.gender-group .gender-radio {
+    flex: 0 0 auto;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 0;
+}
+
+.form-actions .btn-primary {
+    margin-top: 0;
+}
+
+.form-actions .btn-secondary {
+    flex: 0 0 96px;
+}
+
+.readonly-row {
+    margin-bottom: 14px;
+}
+
+.readonly-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #374151;
+    font-size: 16px;
+}
+
+.readonly-value {
+    padding: 12px;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* 我的课程 / 我的考场：与手机首页“最新课程 / 最新考场”一致的大图卡片 */
+.user-feature-list {
+    display: block;
+}
+
+.user-feature-list .feature-card {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 15px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eef1ef;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.user-feature-list .feature-card:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.user-feature-list .feature-card:focus-visible {
+    outline: 2px solid rgba(15, 118, 110, 0.35);
+    outline-offset: 3px;
+}
+
+.user-feature-list .feature-media {
+    position: relative;
+    display: block;
+    height: 190px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f5c4d, #0a4a3f);
+    color: #d1fae5;
+}
+
+.user-feature-list .feature-media img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-feature-list .feature-media .phone-media-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255, 255, 255, 0.76);
+}
+
+.user-feature-list .feature-body {
+    padding: 12px 2px 0;
+}
+
+.user-feature-list .feature-body h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 7px;
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.user-feature-list .feature-meta {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 7px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.user-feature-list .feature-extra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 9px;
+    color: #8a94a6;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.user-feature-list .feature-expire {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: 4px;
+}
+
+.user-feature-list .feature-action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    color: var(--phone-green);
+    font-weight: 500;
+}
+
+/* 证书封面沿用大图卡片样式，占位底色使用证书的暖色 */
+.user-feature-list .cert-feature-card {
+    cursor: default;
+}
+
+.user-feature-list .cert-feature-card .feature-media {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    color: #b45309;
+}
+
+.user-feature-list .cert-feature-card .feature-extra {
+    justify-content: flex-start;
+}
+
+.profile-tab-pane{
+    padding-top: 10px;
+}
+
+

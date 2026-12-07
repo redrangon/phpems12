@@ -1,0 +1,14 @@
+# 附件目录禁止脚本执行（纵深防御）
+# 正常上传只产出白名单扩展名；本文件防止任何旁路写入的可执行文件被解析。
+# Apache 2.4 需要 AllowOverride 包含 AuthConfig（宝塔默认 All）。
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(php[0-9]?|phtml|phar|pht|phps|shtml|cgi|pl)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(php[0-9]?|phtml|phar|pht|phps|shtml|cgi|pl)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>

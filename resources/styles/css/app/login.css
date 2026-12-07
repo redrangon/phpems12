@@ -1,0 +1,100 @@
+/* 登录 / 注册 / 找回密码公共样式 */
+
+.step-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pe-spacing-lg, 16px);
+}
+
+.step-block[hidden] {
+    display: none;
+}
+
+.step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 8px;
+    font-weight: 600;
+    color: var(--pe-text-color, #374151);
+}
+
+.step-title .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--pe-primary-color, #2563eb);
+    color: #fff;
+    font-size: 13px;
+}
+
+.resend-tip {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--pe-text-color-secondary, #6b7280);
+}
+
+.resend-tip a {
+    color: var(--pe-primary-color, #2563eb);
+    text-decoration: none;
+}
+
+.resend-tip a.disabled {
+    color: var(--pe-text-color-secondary, #9ca3af);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.agreement-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--pe-text-color, #374151);
+}
+
+.agreement-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.agreement-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--pe-primary-color, #2563eb);
+    cursor: pointer;
+}
+
+.agreement-row a {
+    color: var(--pe-primary-color, #2563eb);
+    text-decoration: none;
+}
+
+.agreement-body {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--pe-text-color, #374151);
+}
+
+.agreement-body h3 {
+    margin: 18px 0 6px;
+    font-size: 15px;
+}
+
+.agreement-body h3:first-child {
+    margin-top: 0;
+}
+
+.agreement-body p {
+    margin: 0 0 8px;
+}
+
+.agreement-date {
+    margin-top: 20px;
+    color: var(--pe-text-color-secondary, #6b7280);
+}

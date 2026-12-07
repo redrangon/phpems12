@@ -1,0 +1,107 @@
+/* 用户管理后台：消费记录抽屉与积分充值弹窗 */
+
+.user-coin-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.user-coin-tip {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #6b7280;
+}
+
+.user-coin-drawer-footer {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.user-coin-recharge {
+    padding: 4px 2px 8px;
+}
+
+.user-coin-recharge-user {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #4b5563;
+    word-break: break-all;
+}
+
+.user-coin-recharge-user strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+.user-coin-recharge-tip {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9ca3af;
+}
+
+.user-coin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.user-coin-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 18px 10px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.user-coin-option:hover,
+.user-coin-option.active {
+    border-color: #02756e;
+    background: #ecfdf5;
+}
+
+.user-coin-number {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.user-coin-unit {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.user-coin-selected {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.user-coin-selected strong {
+    color: #02756e;
+}
+
+.user-coin-recharge-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+}
+
+@media (max-width: 520px) {
+    .user-coin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

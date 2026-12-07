@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video.min.js（UMD）能否被 import 的验证</title>
+<link href="./video-js.css" rel="stylesheet">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; }
+  li { margin: 0.4rem 0; }
+  .ok { color: #0a7d32; font-weight: 600; }
+  .bad { color: #b00020; font-weight: 600; }
+  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>UMD 版 video.min.js 能否被浏览器 import？</h1>
+  <ul id="log"></ul>
+
+  <video id="player" class="video-js" controls preload="auto" poster="https://vjs.zencdn.net/v/oceans.png">
+    <source src="https://vjs.zencdn.net/v/oceans.mp4" type="video/mp4">
+  </video>
+
+  <script type="module">
+    const log = (html) => {
+      const li = document.createElement('li');
+      li.innerHTML = html;
+      document.getElementById('log').appendChild(li);
+    };
+
+    // 测试一：默认导入 UMD 文件
+    try {
+      const mod = await import('./video.min.js');
+      const def = mod.default;
+      if (typeof def === 'function' && typeof def.VERSION === 'string') {
+        log(`<span class="ok">测试一 默认导入成功</span>：videojs v${def.VERSION}`);
+      } else {
+        log(`<span class="bad">测试一 默认导入拿到 ${typeof def}</span>（UMD 无 export，浏览器 ESM 取不到默认导出）`);
+      }
+    } catch (err) {
+      log(`<span class="bad">测试一 抛错</span>：${err.name}: ${err.message}`);
+    }
+
+    // 测试二：仅副作用导入，使用全局变量
+    try {
+      await import('./video.min.js');
+      if (typeof window.videojs === 'function') {
+        log(`<span class="ok">测试二 副作用导入成功</span>：window.videojs v${window.videojs.VERSION}，UMD 已挂载全局`);
+        window.videojs('player', { fluid: true });
+      } else {
+        log(`<span class="bad">测试二 window.videojs 为 ${typeof window.videojs}</span>`);
+      }
+    } catch (err) {
+      log(`<span class="bad">测试二 抛错</span>：${err.name}: ${err.message}`);
+    }
+
+    // 测试三：真正的 ESM 产物，对照
+    try {
+      const mod = await import('./video.esm.min.js');
+      const def = mod.default;
+      if (typeof def === 'function' && typeof def.VERSION === 'string') {
+        log(`<span class="ok">测试三 video.esm.min.js 默认导入成功</span>：videojs v${def.VERSION}`);
+      } else {
+        log(`<span class="bad">测试三 拿到 ${typeof def}</span>`);
+      }
+    } catch (err) {
+      log(`<span class="bad">测试三 抛错</span>：${err.name}: ${err.message}`);
+    }
+  </script>
+</body>
+</html>
