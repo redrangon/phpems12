@@ -4,7 +4,6 @@
     </IfModule>
 
     RewriteEngine On
-    RewriteBase /compe12
 
     # ==========================================================
     # 0. 例外：Let's Encrypt / ACME 校验目录
