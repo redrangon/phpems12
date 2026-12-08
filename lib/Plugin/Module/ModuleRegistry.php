@@ -2,6 +2,7 @@
 
 namespace PHPEMS\Lib\Plugin\Module;
 
+use PHPEMS\Lib\Cache\Cache;
 use Throwable;
 
 /**
@@ -9,9 +10,13 @@ use Throwable;
  *
  * 默认按 app/<Module>/Service/ModuleConfig.php 发现；
  * 没有配置类的模块按“系统模块、启用、无 Hook 注册类”处理，保证兼容旧模块。
+ * 插件（type !== system）的最终启用状态由 ModuleStatus 从 system_app 合并。
  */
 final class ModuleRegistry
 {
+    private const CACHE_KEY = 'plugin.module.discovery.v2';
+    private const CACHE_TTL = Cache::DEFAULT_TTL;
+
     private static ?array $modules = null;
 
     /**
@@ -23,8 +28,109 @@ final class ModuleRegistry
             return self::$modules;
         }
 
-        self::$modules = self::discover();
+        self::$modules = self::load();
         return self::$modules;
+    }
+
+    /**
+     * 读取发现缓存，并在每次请求重新合并 system_app 状态。
+     *
+     * @return ModuleDescriptor[]
+     */
+    private static function load(): array
+    {
+        $fingerprint = self::discoveryFingerprint();
+        $cached = Cache::get(self::CACHE_KEY);
+
+        if (
+            is_array($cached)
+            && is_string($cached['fingerprint'] ?? null)
+            && $cached['fingerprint'] === $fingerprint
+            && is_array($cached['modules'] ?? null)
+        ) {
+            $modules = [];
+            foreach ($cached['modules'] as $row) {
+                if (!is_array($row)) {
+                    $modules = [];
+                    break;
+                }
+                $module = ModuleDescriptor::fromArray($row);
+                if ($module === null) {
+                    $modules = [];
+                    break;
+                }
+                $modules[] = $module;
+            }
+            if ($modules !== [] || $cached['modules'] === []) {
+                return self::applyStatus($modules);
+            }
+        }
+
+        $modules = self::discoverUncached();
+        Cache::put(
+            self::CACHE_KEY,
+            [
+                'fingerprint' => $fingerprint,
+                'modules' => array_map(
+                    static fn(ModuleDescriptor $module): array => $module->toArray(),
+                    $modules
+                ),
+            ],
+            self::CACHE_TTL,
+            'plugin'
+        );
+
+        return self::applyStatus($modules);
+    }
+
+    /**
+     * 把代码默认状态替换为 system_app 的插件有效状态。
+     *
+     * @param ModuleDescriptor[] $modules
+     * @return ModuleDescriptor[]
+     */
+    private static function applyStatus(array $modules): array
+    {
+        $out = [];
+        foreach ($modules as $module) {
+            $enabled = ModuleStatus::effectiveEnabled($module);
+            if ($enabled === $module->enabled) {
+                $out[] = $module;
+                continue;
+            }
+            $out[] = new ModuleDescriptor(
+                $module->key,
+                $module->name,
+                $module->type,
+                $enabled,
+                $module->vendor,
+                $module->priority,
+                $module->requires,
+                $module->hookRegistrar,
+                $module->version,
+                $module->path,
+                $module->adminEntry
+            );
+        }
+        return $out;
+    }
+
+    /**
+     * 只基于目录和 ModuleConfig 文件生成指纹，不读取 system_app。
+     */
+    private static function discoveryFingerprint(): string
+    {
+        $root = defined('PEPATH') ? PEPATH : dirname(__DIR__, 3);
+        $parts = [];
+        foreach (glob($root . '/app/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            $config = $dir . '/Service/ModuleConfig.php';
+            $name = basename($dir);
+            $mtime = is_file($config) ? @filemtime($config) : 0;
+            $size = is_file($config) ? @filesize($config) : 0;
+            $parts[] = $name . ':' . ($mtime === false ? 0 : $mtime) . ':' . ($size === false ? 0 : $size);
+        }
+        sort($parts);
+        return sha1(implode("\n", $parts));
     }
 
     /**
@@ -36,6 +142,61 @@ final class ModuleRegistry
             self::all(),
             static fn(ModuleDescriptor $module): bool => $module->enabled
         ));
+    }
+
+    /**
+     * @return ModuleDescriptor[]
+     */
+    public static function plugins(): array
+    {
+        return array_values(array_filter(
+            self::all(),
+            static fn(ModuleDescriptor $module): bool => $module->isPlugin()
+        ));
+    }
+
+    /**
+     * @return ModuleDescriptor[]
+     */
+    public static function systemModules(): array
+    {
+        return array_values(array_filter(
+            self::all(),
+            static fn(ModuleDescriptor $module): bool => $module->isSystem()
+        ));
+    }
+
+    /**
+     * 判断模块当前是否可运行：自身启用、所有依赖存在且启用。
+     */
+    public static function isRunnable(string $key): bool
+    {
+        $module = self::find($key);
+        if ($module === null) {
+            return false;
+        }
+
+        return self::runnable($module, []);
+    }
+
+    private static function runnable(ModuleDescriptor $module, array $seen): bool
+    {
+        if (!$module->enabled) {
+            return false;
+        }
+        if (isset($seen[$module->key])) {
+            return false;
+        }
+        $seen[$module->key] = true;
+
+        foreach ($module->requires as $required) {
+            $dependency = self::find((string)$required);
+            if ($dependency === null || !self::runnable($dependency, $seen)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static function find(string $key): ?ModuleDescriptor
@@ -57,7 +218,7 @@ final class ModuleRegistry
     /**
      * @return ModuleDescriptor[]
      */
-    private static function discover(): array
+    private static function discoverUncached(): array
     {
         $root = defined('PEPATH') ? PEPATH : dirname(__DIR__, 3);
         $dirs = glob($root . '/app/*', GLOB_ONLYDIR) ?: [];
@@ -109,7 +270,8 @@ final class ModuleRegistry
                     $descriptor->requires,
                     $descriptor->hookRegistrar,
                     $descriptor->version,
-                    $dir
+                    $dir,
+                    $descriptor->adminEntry
                 );
             }
 

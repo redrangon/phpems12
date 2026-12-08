@@ -3,6 +3,7 @@
 namespace PHPEMS\Lib\Plugin\Hook;
 
 use InvalidArgumentException;
+use ReflectionFunction;
 use ReflectionMethod;
 use Throwable;
 
@@ -140,6 +141,19 @@ final class HookManager
         return !empty($this->filters[$tag]);
     }
 
+    /**
+     * 导出当前进程内已注册的监听器，供后台 Hook 清单只读展示。
+     *
+     * @return array{action:array<int, array<string, mixed>>, filter:array<int, array<string, mixed>>}
+     */
+    public function listeners(): array
+    {
+        return [
+            'action' => $this->exportBucket($this->actions, 'action'),
+            'filter' => $this->exportBucket($this->filters, 'filter'),
+        ];
+    }
+
     public function freeze(): void
     {
         $this->frozen = true;
@@ -180,6 +194,61 @@ final class HookManager
         );
     }
 
+    /**
+     * @param array<string, array<int, array{callback:mixed, priority:int, acceptedArgs:int, sequence:int, source:string}>> $bucket
+     * @return array<int, array<string, mixed>>
+     */
+    private function exportBucket(array $bucket, string $type): array
+    {
+        $out = [];
+        foreach ($bucket as $tag => $listeners) {
+            foreach ($listeners as $listener) {
+                $callback = $listener['callback'];
+                $label = '';
+                $file = '';
+                $line = 0;
+                try {
+                    if (is_array($callback) && count($callback) === 2) {
+                        $class = is_object($callback[0]) ? get_class($callback[0]) : (string)$callback[0];
+                        $method = (string)$callback[1];
+                        $label = $class . '@' . $method;
+                        $reflection = new ReflectionMethod($class, $method);
+                        $file = (string)$reflection->getFileName();
+                        $line = (int)$reflection->getStartLine();
+                    } elseif (is_string($callback) && str_contains($callback, '@')) {
+                        [$class, $method] = explode('@', $callback, 2);
+                        $label = $class . '@' . $method;
+                        $reflection = new ReflectionMethod($class, $method);
+                        $file = (string)$reflection->getFileName();
+                        $line = (int)$reflection->getStartLine();
+                    } elseif ($callback instanceof \Closure) {
+                        $reflection = new ReflectionFunction($callback);
+                        $label = 'Closure';
+                        $file = (string)$reflection->getFileName();
+                        $line = (int)$reflection->getStartLine();
+                    } else {
+                        $label = get_debug_type($callback);
+                    }
+                } catch (Throwable) {
+                    // 反射失败不影响清单展示，保留基本信息。
+                }
+
+                $out[] = [
+                    'tag' => (string)$tag,
+                    'type' => $type,
+                    'source' => $listener['source'],
+                    'callback' => $label,
+                    'priority' => $listener['priority'],
+                    'acceptedArgs' => $listener['acceptedArgs'],
+                    'sequence' => $listener['sequence'],
+                    'file' => $file,
+                    'line' => $line,
+                ];
+            }
+        }
+        return $out;
+    }
+
     private function addListener(
         string $type,
         string $tag,
@@ -187,8 +256,7 @@ final class HookManager
         int $priority,
         int $acceptedArgs,
         string $source
-    ): void {
-        $tag = trim($tag);
+    ): void {        $tag = trim($tag);
         if ($tag === '' || $callback === null) {
             $this->logError('[register]', 'Hook 标签或回调为空', $source);
             return;

@@ -24,7 +24,7 @@ final class HookProvider
 
         try {
             foreach (ModuleRegistry::enabled() as $module) {
-                if (!self::dependenciesEnabled($module, $manager)) {
+                if (!self::dependenciesEnabled($module, $manager, [])) {
                     continue;
                 }
                 if ($module->hookRegistrar === null || $module->hookRegistrar === '') {
@@ -58,11 +58,18 @@ final class HookProvider
     {
         HookManager::getInstance()->reset();
         ModuleRegistry::reset();
+        \PHPEMS\Lib\Plugin\Module\ModuleStatus::reset();
         self::$booted = false;
     }
 
-    private static function dependenciesEnabled(ModuleDescriptor $module, HookManager $manager): bool
+    private static function dependenciesEnabled(ModuleDescriptor $module, HookManager $manager, array $seen): bool
     {
+        if (isset($seen[$module->key])) {
+            $manager->logError('hook.provider', '模块依赖存在循环：' . $module->key, $module->key);
+            return false;
+        }
+        $seen[$module->key] = true;
+
         foreach ($module->requires as $required) {
             $dependency = ModuleRegistry::find((string)$required);
             if ($dependency === null || !$dependency->enabled) {
@@ -71,6 +78,9 @@ final class HookProvider
                     '模块依赖未启用：' . (string)$required,
                     $module->key
                 );
+                return false;
+            }
+            if (!self::dependenciesEnabled($dependency, $manager, $seen)) {
                 return false;
             }
         }

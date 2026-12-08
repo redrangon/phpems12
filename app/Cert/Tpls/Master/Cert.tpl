@@ -36,7 +36,7 @@
                       placeholder="上传缩略图"></pe-thumb>
             <pe-thumb label="证书模板" label-position="left" label-width="110px" name="cetpl"
                       placeholder="上传证书模板图"></pe-thumb>
-            <pe-textarea label="标签" label-position="left" label-width="110px" name="cetags" rows="2"
+            <pe-textarea label="标签" label-position="left" label-width="110px" name="cetags" rows="8"
                          placeholder="多个标签用英文逗号分隔"></pe-textarea>
             <pe-textarea label="简介" label-position="left" label-width="110px" name="cedescribe" rows="3"
                          placeholder="请输入凭证简介"></pe-textarea>

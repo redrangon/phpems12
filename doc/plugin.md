@@ -14,16 +14,28 @@
 “系统模块”和“插件模块”的区别只体现在模块配置的 `type` 字段上：
 
 - `system`：系统模块；
-- `plugin`：插件模块。
+- 其他非空值：插件（通用插件写 `plugin`，也允许 `payment`、`theme` 等分类）。
 
-当前阶段 `type` **只作为标识**，不提供后台启停。也就是说：
+插件是否可运行由 `system_app.appstatus` 决定：
 
-- `type` 不会影响 Hook 是否注册；
-- `type` 不会影响路由是否可访问；
-- 一个 `plugin` 模块仍然可以通过 `/模块/类型/控制器/方法` 访问；
-- Hook 是否加载只取决于模块的 `enabled` 和 `hookRegistrar`。
+- `appstatus=1`：启用；
+- 其他值或没有 `system_app` 记录：停用；
+- 系统模块不参与该开关，始终按 `ModuleConfig::$enabled` 的代码默认值处理，避免系统模块之间出现依赖问题。
 
-如果以后要支持后台停用插件，需要额外在 Router 或前置 Flow 中增加模块启用检查。现阶段不要误以为修改 `type` 就能停用插件。
+`app/Plugin` 只作为插件管理模块；插件实体仍然放在 `app/<PluginKey>`，通过扫描目录发现，不提供 ZIP 上传。停用插件时，`HookProvider` 不加载它的 Hook，`Router` 对该模块的整条路由返回 404。
+
+### 1.1 插件管理入口
+
+- 后台地址：`index.php/plugin/master`；
+- 插件列表：`index.php/plugin/master`，API 为 `index.php/plugin/master/module/data`；
+- Hook 清单：`index.php/plugin/master/hook`，API 为 `index.php/plugin/master/hook/data`；
+- 启停状态存 `system_app.appstatus`，只对插件生效；
+- 新插件第一次被扫描到时会补一条 `appstatus=0` 的记录，管理员手动启用后才生效；
+- 插件启用且依赖满足时，列表显示“管理”按钮，点击新标签打开插件自己的后台页；
+- 默认管理入口为 `index.php/<PluginKey>/master`，存在 `app/<PluginKey>/Controller/Master/Index.php` 时自动识别；
+- 自定义入口在 `ModuleConfig::$adminEntry` 中配置，例如 `demo/master`，只允许当前插件下的站内相对路由；
+- 删除只移动到 `storage/plugin/trash/`，不做物理删除；
+- 扫描、启停、删除都会写 `storage/logs/plugin.log`。
 
 ## 2. 目录结构
 
@@ -40,8 +52,7 @@ lib/Plugin/
 
 app/<Module>/Service/
   ModuleConfig.php        # 模块元数据
-  Hook/
-    <Module>Hooks.php     # 可选的 Hook 注册类
+  <Module>Hooks.php       # 可选的 Hook 注册类
 ```
 
 模块配置扫描路径固定为：
@@ -78,7 +89,7 @@ class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
 
 namespace PHPEMS\App\Demo\Service;
 
-use PHPEMS\App\Demo\Service\Hook\DemoHooks;
+use PHPEMS\App\Demo\Service\DemoHooks;
 
 class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
 {
@@ -86,8 +97,9 @@ class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
     protected static string $name = '演示模块';
     protected static string $type = 'plugin';
     protected static string $vendor = 'acme';
-    protected static int $priority = 20;
+    protected static int $priority = 80;
     protected static ?string $hookRegistrar = DemoHooks::class;
+    protected static string $adminEntry = '';
 }
 ```
 
@@ -97,25 +109,28 @@ class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
 | --- | --- |
 | `key` | 模块标识，必须和路由段一致，例如 `exam` |
 | `name` | 模块显示名称 |
-| `type` | `system` 或 `plugin`，当前只作为标识 |
+| `type` | `system` 为系统模块；其他非空值为插件分类，通用插件写 `plugin` |
 | `enabled` | 是否启用；HookProvider 会跳过未启用模块 |
 | `vendor` | 来源标识，插件建议填写 |
 | `priority` | 模块注册顺序，数字越小越先注册；监听器内部仍以 Hook 优先级为准 |
 | `requires` | 依赖模块 key 列表；依赖未启用时跳过该模块的 Hook |
 | `hookRegistrar` | Hook 注册类名，必须提供静态 `register()` 方法 |
 | `version` | 可选版本号 |
+| `adminEntry` | 可选后台入口路由，例如 `demo/master`；留空时按 `Controller/Master/Index.php` 自动推导 |
 | `path` | 由 ModuleRegistry 自动填充，配置类不需要填写 |
 
 `ModuleConfig` 只保存静态元数据，不要在配置类里查数据库、读取 Request 或执行复杂逻辑。
 
+`adminEntry` 只写路由段，不带 `index.php/`、查询串或域名，例如 `demo/master` 或 `demo/master/setting`；第一段必须是当前插件 key。留空时按默认 `Master\Index` 推导；自定义入口也会检查对应控制器文件是否存在，避免出现“管理”死链。
+
 ## 4. Hook 注册类
 
-模块需要 Hook 时，在 `Service/Hook/<Module>Hooks.php` 中提供一个静态 `register()` 方法。
+模块需要 Hook 时，在 `Service/<Module>Hooks.php` 中提供一个静态 `register()` 方法。
 
 ```php
 <?php
 
-namespace PHPEMS\App\Demo\Service\Hook;
+namespace PHPEMS\App\Demo\Service;
 
 use PHPEMS\Lib\Plugin\Hook\HookManager;
 
@@ -134,13 +149,13 @@ final class DemoHooks
         );
 
         $manager->addFilter(
-            'response.data',
-            static function (array $data, array $payload): array {
+            'template.data',
+            static function (array $data, array $result, ?string $tpl): array {
                 $data['demo'] = true;
                 return $data;
             },
             10,
-            2,
+            3,
             'demo'
         );
     }
@@ -186,17 +201,17 @@ Filter 用于逐级变换一个值，监听器必须返回新值。
 
 ```php
 Hook::addFilter(
-    'response.data',
-    static function (array $data, array $payload): array {
+    'template.data',
+    static function (array $data, array $result, ?string $tpl): array {
         $data['server_time'] = date('Y-m-d H:i:s');
         return $data;
     },
     20,
-    2,
+    3,
     'demo'
 );
 
-$data = Hook::applyFilters('response.data', $data, $payload);
+$data = Hook::applyFilters('template.data', $data, $result, $tpl);
 ```
 
 Filter 规则：
@@ -240,7 +255,7 @@ Hook::addAction('demo.event', static function (): void {
 Hook::addAction('demo.event', [DemoHooks::class, 'onDemo']);
 
 // 非静态类方法，通过 DI 实例化
-Hook::addAction('demo.event', 'PHPEMS\\App\\Demo\\Service\\Hook\\DemoHooks@onDemo');
+Hook::addAction('demo.event', 'PHPEMS\\App\\Demo\\Service\\DemoHooks@onDemo');
 
 // 普通可调用函数
 Hook::addAction('demo.event', 'demo_function');
@@ -259,11 +274,10 @@ Hook::addAction('demo.event', 'demo_function');
 | `router.action.after` | Action | `$result, $class, $action, $route` | 控制器成功返回后；控制器内部直接 exit 的文件下载等操作不会触发 |
 | `router.exception` | Action | `Throwable $e, $class, $route` | 路由捕获异常后、写错误日志前 |
 | `auth.after_user` | Action | `User $user` | Auth Flow 确认用户身份后 |
-| `response.before_export` | Action | `array $payload` | Disclose 输出前；模板页不走这里 |
-| `response.data` | Filter | `$data, array $payload` | 成功 JSON 响应的 data，不能修改 code / msg |
-| `response.error` | Action | `array $payload` | 错误响应输出前 |
 | `template.data` | Filter | `$data, array $result, ?string $tpl` | 模板渲染前的数据 |
 | `template.before_render` | Action | `?string $tpl, array $data` | 模板实际渲染前 |
+
+> 早期文档里的 `response.before_export`、`response.data`、`response.error` 在当前代码中没有触发点，已从清单移除；需要时先实现触发器，再登记到 `HookCatalog`。
 
 ### 6.2 Model
 
@@ -323,24 +337,22 @@ final class DemoHooks
 
 注意：这段只记录表名，不记录字段值，避免把密码、令牌等敏感数据写进日志。
 
-### 7.2 给 JSON 响应增加统一字段
+### 7.2 给模板增加统一字段
 
 ```php
 $manager->addFilter(
-    'response.data',
-    static function (array $data, array $payload): array {
-        if (($payload['code'] ?? 0) === 200) {
-            $data['server_time'] = date('c');
-        }
+    'template.data',
+    static function (array $data, array $result, ?string $tpl): array {
+        $data['server_time'] = date('c');
         return $data;
     },
     10,
-    2,
+    3,
     'demo'
 );
 ```
 
-只修改 `data`，不要尝试在 `response.data` 里修改 `code` 或 `msg`。
+只修改模板数据，不要尝试在模板过滤器里修改数据库或输出响应头。
 
 ### 7.3 模板渲染前补充公共数据
 
@@ -420,7 +432,7 @@ $manager->addAction(
 ### 7.7 移除监听器与测试
 
 ```php
-Hook::removeFilter('response.data', $callback, 10);
+Hook::removeFilter('template.data', $callback, 10);
 Hook::removeAction('model.save.after', $callback, 10);
 ```
 

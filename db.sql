@@ -11,7 +11,7 @@
  Target Server Version : 80029 (8.0.29)
  File Encoding         : 65001
 
- Date: 07/12/2026 20:33:50
+ Date: 08/12/2026 10:23:57
 */
 
 SET NAMES utf8mb4;
@@ -90,7 +90,7 @@ CREATE TABLE `x2_attach`  (
   INDEX `attachscope`(`attachscope` ASC, `attachtime` ASC) USING BTREE,
   INDEX `attachstatus`(`attachstatus` ASC) USING BTREE,
   INDEX `attachhash`(`attachhash` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 26 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '附件登记表：public/private/face 三级附件的元数据' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 28 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '附件登记表：public/private/face 三级附件的元数据' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_attach
@@ -105,6 +105,8 @@ INSERT INTO `x2_attach` VALUES (16, 'e49d13ed5a2642a0d7ce60758f59c0ae', 'public'
 INSERT INTO `x2_attach` VALUES (17, '73847a19484b7356482c163273d63c0e', 'private', 'storage/attach/private/20261206/5dcebd93d64a558004cd6f44828a8108.jpg', '17848548637980.jpg', 'jpg', 'image/jpeg', 177373, '300e1a680374d46c49b148bfbb7e16ef0d07b7408cff9af169689c03d628d9fe', '00000d69ad4e72d9e9801269', '', '', 1, 1796547180, 1796547180);
 INSERT INTO `x2_attach` VALUES (18, 'ca0cf0c30872feb07d9226b90e26a112', 'private', 'storage/attach/private/20261206/5368b736ecf58da4d8ece028fd3a7e8a.jpg', '17827212045578.jpg', 'jpg', 'image/jpeg', 334711, '47d67406ca190609edda91eede69dfc7e161bed4349933ecde893f6308dd5cee', '00000d69ad4e72d9e9801269', '', '', 1, 1796547183, 1796547183);
 INSERT INTO `x2_attach` VALUES (25, '79e682297aa876c17e17bc7427b7dc21', 'public', 'storage/attach/public/20261206/8592ee3f08d91939a6ddeadf769d420a.png', '1dd1c5cea4c0213ecec6678d4c5ee3d7.png', 'png', 'image/png', 170900, '11311e23112d003fff9075ab61b861037bd3dd085b597061752e102c74910eb9', '00000d69ad4e72d9e9801269', '', '', 1, 1796550322, 1796550322);
+INSERT INTO `x2_attach` VALUES (26, 'fcb2fbccbe7cca3b282e026bed1edfd3', 'public', 'storage/attach/public/20261208/aedb1d3a6296a6eab8fb4efa7152a4ff.jpg', '17848548637980.jpg', 'jpg', 'image/jpeg', 177373, '300e1a680374d46c49b148bfbb7e16ef0d07b7408cff9af169689c03d628d9fe', '00000d69ad4e72d9e9801269', '', '', 1, 1796694687, 1796694687);
+INSERT INTO `x2_attach` VALUES (27, '98289218db511f9088812e4765059106', 'public', 'storage/attach/public/20261208/4e79f57a0de08bad1ef03cd8dd99a09c.jpg', '17827212045578.jpg', 'jpg', 'image/jpeg', 334711, '47d67406ca190609edda91eede69dfc7e161bed4349933ecde893f6308dd5cee', '00000d69ad4e72d9e9801269', '', '', 1, 1796694694, 1796694694);
 
 -- ----------------------------
 -- Table structure for x2_attach_log
@@ -153,7 +155,7 @@ CREATE TABLE `x2_cert`  (
 -- ----------------------------
 -- Records of x2_cert
 -- ----------------------------
-INSERT INTO `x2_cert` VALUES (1, '测试凭证', '', 'storage/attach/public/20260728/7e4c63d85e4d92041c626974b6b1e137.jpg', 365, 0, NULL, 'storage/attach/public/20260728/41e40e1abcf03c20399a82f8b708d875.jpg', '111', '111', '<p>1111</p>');
+INSERT INTO `x2_cert` VALUES (1, '测试凭证', '', 'storage/attach/public/20261208/aedb1d3a6296a6eab8fb4efa7152a4ff.jpg', 365, 0, NULL, 'storage/attach/public/20261208/4e79f57a0de08bad1ef03cd8dd99a09c.jpg', '111', '111', '<p>1111</p>');
 
 -- ----------------------------
 -- Table structure for x2_cert_member
@@ -1665,13 +1667,36 @@ CREATE TABLE `x2_system_app`  (
   `appsetting` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
   PRIMARY KEY (`appid`) USING BTREE,
   INDEX `appstatus`(`appstatus` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_system_app
 -- ----------------------------
 INSERT INTO `x2_system_app` VALUES (1, 'user', '用户', '', 1, '{\"closeregist\":0,\"loginmodel\":0,\"userverify\":0,\"emailverify\":0,\"emailaccount\":\"\",\"emailpassword\":\"\"}');
 INSERT INTO `x2_system_app` VALUES (2, 'exam', '考试', '', 1, '{\"watermark\":1,\"fontsize\":\"18\",\"color\":\"#333333\",\"rotate\":0}');
+INSERT INTO `x2_system_app` VALUES (3, 'demo', '演示插件', '', 1, '{}');
+
+-- ----------------------------
+-- Table structure for x2_system_cache
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_system_cache`;
+CREATE TABLE `x2_system_cache`  (
+  `cachekey` varchar(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `cachegroup` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'default',
+  `cachevalue` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cacheexpiretime` int UNSIGNED NOT NULL DEFAULT 0,
+  `cachecreatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  `cacheupdatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`cachekey`) USING BTREE,
+  INDEX `idx_group_expire`(`cachegroup` ASC, `cacheexpiretime` ASC) USING BTREE,
+  INDEX `idx_expiretime`(`cacheexpiretime` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_system_cache
+-- ----------------------------
+INSERT INTO `x2_system_cache` VALUES ('plugin.hook.scan.v1', 'plugin', '{\"v\":1,\"createdAt\":1796693836,\"data\":{\"fingerprint\":\"927bdd07b7018dd14a084d0150d6f2d31f91dfb2\",\"calls\":[{\"tag\":\"paper.export.questions\",\"type\":\"filter\",\"file\":\"app/Exam/Controller/Master/Paper.php\",\"line\":72},{\"tag\":\"paper.setting.data\",\"type\":\"filter\",\"file\":\"app/Exam/Controller/Master/Paper.php\",\"line\":316},{\"tag\":\"paper.setting.data\",\"type\":\"filter\",\"file\":\"app/Exam/Controller/Master/Paper.php\",\"line\":350},{\"tag\":\"paper.questions.data\",\"type\":\"filter\",\"file\":\"app/Exam/Controller/Master/Paper.php\",\"line\":431},{\"tag\":\"auth.after_user\",\"type\":\"action\",\"file\":\"lib/Core/Flow/Auth.php\",\"line\":23},{\"tag\":\"auth.after_user\",\"type\":\"action\",\"file\":\"lib/Core/Flow/Auth.php\",\"line\":36},{\"tag\":\"auth.after_user\",\"type\":\"action\",\"file\":\"lib/Core/Flow/Auth.php\",\"line\":49},{\"tag\":\"template.data\",\"type\":\"filter\",\"file\":\"lib/Core/Flow/Tpl.php\",\"line\":38},{\"tag\":\"template.before_render\",\"type\":\"action\",\"file\":\"lib/Core/Flow/Tpl.php\",\"line\":41},{\"tag\":\"router.action.before\",\"type\":\"action\",\"file\":\"lib/Core/Router.php\",\"line\":54},{\"tag\":\"router.action.after\",\"type\":\"action\",\"file\":\"lib/Core/Router.php\",\"line\":56},{\"tag\":\"router.exception\",\"type\":\"action\",\"file\":\"lib/Core/Router.php\",\"line\":83},{\"tag\":\"core.boot.after\",\"type\":\"action\",\"file\":\"lib/Plugin/Hook/HookProvider.php\",\"line\":49},{\"tag\":\"model.save.before\",\"type\":\"filter\",\"file\":\"lib/Rules/Model.php\",\"line\":106},{\"tag\":\"model.save.after\",\"type\":\"action\",\"file\":\"lib/Rules/Model.php\",\"line\":126},{\"tag\":\"model.delete.before\",\"type\":\"action\",\"file\":\"lib/Rules/Model.php\",\"line\":133},{\"tag\":\"model.delete.after\",\"type\":\"action\",\"file\":\"lib/Rules/Model.php\",\"line\":136},{\"tag\":\"model.found\",\"type\":\"action\",\"file\":\"lib/Rules/Model.php\",\"line\":163}]}}', 1796694436, 1796693836, 1796693836);
+INSERT INTO `x2_system_cache` VALUES ('plugin.module.discovery.v2', 'plugin', '{\"v\":1,\"createdAt\":1796694625,\"data\":{\"fingerprint\":\"cf9958d7d7b6129418d75655e08f4c432637f18f\",\"modules\":[{\"key\":\"core\",\"name\":\"核心\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":0,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Core\",\"adminEntry\":\"\"},{\"key\":\"attach\",\"name\":\"附件\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Attach\",\"adminEntry\":\"\"},{\"key\":\"cert\",\"name\":\"证书\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Cert\",\"adminEntry\":\"\"},{\"key\":\"content\",\"name\":\"内容\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Content\",\"adminEntry\":\"\"},{\"key\":\"course\",\"name\":\"课程\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Course\",\"adminEntry\":\"\"},{\"key\":\"exam\",\"name\":\"考试\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Exam\",\"adminEntry\":\"\"},{\"key\":\"member\",\"name\":\"会员\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Member\",\"adminEntry\":\"\"},{\"key\":\"task\",\"name\":\"任务\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Task\",\"adminEntry\":\"\"},{\"key\":\"trade\",\"name\":\"交易\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"Trade\",\"adminEntry\":\"\"},{\"key\":\"user\",\"name\":\"用户\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[],\"hookRegistrar\":null,\"version\":\"\",\"dir\":\"User\",\"adminEntry\":\"\"},{\"key\":\"demo\",\"name\":\"演示插件\",\"type\":\"plugin\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":80,\"requires\":[],\"hookRegistrar\":\"PHPEMS\\\\App\\\\Demo\\\\Service\\\\DemoHooks\",\"version\":\"1.0.0\",\"dir\":\"Demo\",\"adminEntry\":\"\"},{\"key\":\"plugin\",\"name\":\"插件管理\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":90,\"requires\":[],\"hookRegistrar\":null,\"version\":\"1.0.0\",\"dir\":\"Plugin\",\"adminEntry\":\"\"}]}}', 1796695225, 1796694625, 1796694625);
 
 -- ----------------------------
 -- Table structure for x2_system_session
@@ -1698,7 +1723,7 @@ CREATE TABLE `x2_system_session`  (
 -- ----------------------------
 -- Records of x2_system_session
 -- ----------------------------
-INSERT INTO `x2_system_session` VALUES (38, 'ac98326c7893a6d37c322a331ab32f66', 2, '6aba2eebbe32eb119fe3d915e24dfc473bc1950f8b7a985584d94c53fe6ef08a', '5b6a3a1fd788f7fe6cc1b236d8752546952538bd19d95673d80f7d020335def1', 1796609439, '35e4e2f44cf8116a3952056e9f5a036fd7f0e1aad0299b679a3a8ba6e941b453', '0.0.0.0', '', 1796439002, 1796439002);
+INSERT INTO `x2_system_session` VALUES (38, '77c9bb88744920ff3d2c02f625d9f3b9', 2, '26f3c7aa380126e8d7d1000eb091c5573c8d1980118a46c85c9e5bdd9fc57764', 'f52a724db41ac5e0491b553de83073889f74dee8b5672df4201659766546a77b', 1796694685, '35e4e2f44cf8116a3952056e9f5a036fd7f0e1aad0299b679a3a8ba6e941b453', '0.0.0.0', '', 1796439002, 1796439002);
 INSERT INTO `x2_system_session` VALUES (40, 'jnkk0ipc8g9opodge16kte4f2g', 3, '7d675501a01a813b3effe829e61b6e082dc5a51c8bec80a1dc622df2cd9a49f6', NULL, NULL, '3ad8972ee81d2709a0d97f563cd3b8ad93a816cb552a7124b53837df9df0315e', '0.0.0.0', '', 1796533203, 1796533203);
 INSERT INTO `x2_system_session` VALUES (41, '7f15f479af87545d2f34d763e836c682', 1, 'c6203671d4eeb517dee848e8245a39d331db1af7ee6e41af36aae1b5b14f4437', NULL, NULL, '6b6add51e2c62000febc577cd4605ebaf3a4651a51b85d61ae1669c042243fa2', '0.0.0.0', '', 1796556153, 1796556153);
 
@@ -1933,7 +1958,7 @@ CREATE TABLE `x2_user_log`  (
   `ulclient` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   `ultime` int NULL DEFAULT NULL,
   PRIMARY KEY (`ulid`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 164 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 166 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_log
@@ -2055,6 +2080,8 @@ INSERT INTO `x2_user_log` VALUES (160, 2, '127.0.0.1', '电脑:Edge', 1796533393
 INSERT INTO `x2_user_log` VALUES (161, 2, '127.0.0.1', '电脑:Edge', 1796547087);
 INSERT INTO `x2_user_log` VALUES (162, 2, '127.0.0.1', '电脑:Edge', 1796553604);
 INSERT INTO `x2_user_log` VALUES (163, 2, '127.0.0.1', '电脑:Edge', 1796607238);
+INSERT INTO `x2_user_log` VALUES (164, 2, '127.0.0.1', '电脑:Edge', 1796651278);
+INSERT INTO `x2_user_log` VALUES (165, 2, '127.0.0.1', '电脑:Edge', 1796692530);
 
 -- ----------------------------
 -- Table structure for x2_user_money

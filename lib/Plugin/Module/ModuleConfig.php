@@ -7,6 +7,7 @@ namespace PHPEMS\Lib\Plugin\Module;
  *
  * 各模块在 app/<Module>/Service/ModuleConfig.php 中继承本类，
  * 只声明静态元数据，不查数据库、不依赖请求对象、不写业务逻辑。
+ * adminEntry 可选，用于声明插件自己的后台入口路由段。
  */
 abstract class ModuleConfig
 {
@@ -19,12 +20,17 @@ abstract class ModuleConfig
     protected static array $requires = [];
     protected static ?string $hookRegistrar = null;
     protected static string $version = '';
+    protected static string $adminEntry = '';
 
     public static function getMeta(string $path = ''): ModuleDescriptor
     {
         $key = strtolower(static::$key);
         $name = static::$name !== '' ? static::$name : $key;
-        $type = in_array(static::$type, ['system', 'plugin'], true) ? static::$type : 'system';
+        // 只有 system 是系统模块；其他非空类型都视为插件，方便后续扩展 demo/content 等插件类型。
+        $type = strtolower(trim(static::$type));
+        if ($type === '') {
+            $type = 'system';
+        }
 
         return new ModuleDescriptor(
             $key,
@@ -36,7 +42,8 @@ abstract class ModuleConfig
             array_values((array)static::$requires),
             static::$hookRegistrar,
             static::$version,
-            $path
+            $path,
+            trim(static::$adminEntry)
         );
     }
 

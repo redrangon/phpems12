@@ -5,6 +5,7 @@ use PHPEMS\App\Task\Service\Model\TaskSchedules;
 use PHPEMS\Lib\Config\Site\Site;
 use PHPEMS\Lib\Core\Request\RequestInterface;
 use PHPEMS\Lib\Plugin\Hook\Hook;
+use PHPEMS\Lib\Plugin\Module\ModuleRegistry;
 use Throwable;
 
 class Router
@@ -32,6 +33,14 @@ class Router
         $route = $request->getRoute();
         // 非法路径段会被 Request 置为 null，这里统一降级为空串，避免 ucfirst(null) 与拼类名告警
         $route = array_map(fn($item) => is_string($item) ? $item : '', (array)$route);
+
+        // 插件被停用或依赖不满足时，整条路由统一 404；系统模块不受 appstatus 影响。
+        $moduleKey = strtolower((string)($route[0] ?? ''));
+        if ($moduleKey !== '' && ModuleRegistry::find($moduleKey) !== null && !ModuleRegistry::isRunnable($moduleKey)) {
+            ErrorPage::render(404);
+            return;
+        }
+
         $class = 'PHPEMS\\App\\' . ucfirst($route[0]) . '\\Controller\\' . ucfirst($route[1]). '\\' . ucfirst($route[2]);
         $action = $route[3]??'index';
         if(class_exists($class))
