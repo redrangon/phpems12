@@ -174,7 +174,7 @@ class PeCoursePage extends Pe.LitElement {
     }
 
     _renderContent() {
-        const raw = this.course?.coursedescribe ?? '';
+        const raw = this.course?.coursetext ?? '';
         if (!raw || !String(raw).trim()) {
             return html`<div class="pe-course-empty">暂无内容</div>`;
         }

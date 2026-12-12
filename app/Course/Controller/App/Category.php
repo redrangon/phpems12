@@ -23,18 +23,6 @@ class Category extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     public function Bread():array
     {
         $catId = intval($this->request->catId);

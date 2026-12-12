@@ -10,6 +10,7 @@
             <pe-button id="searchBtn" type="primary">查询</pe-button>
             <pe-button id="resetBtn">重置</pe-button>
             <pe-button id="addSubjectBtn" type="primary">增加科目</pe-button>
+            <pe-button id="refreshNumberBtn">刷新人数</pe-button>
             <pe-button id="delSubjectBtn" type="danger">删除所选</pe-button>
         </div>
         <pe-table id="subjectTable" selectable row-key="csid"></pe-table>
@@ -201,6 +202,7 @@ Pe.dom.ready(async function(){
     const searchBtn = document.getElementById('searchBtn');
     const resetBtn = document.getElementById('resetBtn');
     const addSubjectBtn = document.getElementById('addSubjectBtn');
+    const refreshNumberBtn = document.getElementById('refreshNumberBtn');
     const delSubjectBtn = document.getElementById('delSubjectBtn');
     const store = {
         categories: []
@@ -329,6 +331,19 @@ Pe.dom.ready(async function(){
         selector.options = getCategoryOptions();
         selector.value = null;
         addDrawer.open = true;
+    })
+    refreshNumberBtn.addEventListener('click',async () => {
+        const ids = $tablePager.getSelectedKeys();
+        if(ids.length < 1){
+            Pe.utils.error('请先选择科目');
+            return false;
+        }
+        await Pe.utils.withMessage(async () => {
+            const res = await $tablePager.fetch('index.php/course/master/member/refresh',{ids});
+            await getDataList();
+            $tablePager.clearSelectedKeys();
+            Pe.utils.success(res?.msg || '刷新成功');
+        })
     })
     delSubjectBtn.addEventListener('click',async () => {
         const ids = $tablePager.getSelectedKeys();

@@ -15,7 +15,7 @@ use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
 
 /**
- * 手机端考场详情：考场信息、试卷、套餐、开通状态
+ * 手机端考场详情与当前考场功能列表
  */
 class Basic extends Controller implements ControllerInterface
 {
@@ -25,6 +25,7 @@ class Basic extends Controller implements ControllerInterface
     {
         return [
             'index' => 'Index',
+            'page' => 'Page',
             'question' => 'Question',
         ];
     }
@@ -32,8 +33,7 @@ class Basic extends Controller implements ControllerInterface
     static public function withFlows($action = 'index'): array
     {
         $flows = [
-            'index' => ['Auth', 'Tpl'],
-            'question' => ['Tpl'],
+            'page' => ['Auth@user', 'Exam', 'Tpl'],
         ];
         return $flows[$action] ?? self::$publicFlows;
     }
@@ -50,6 +50,42 @@ class Basic extends Controller implements ControllerInterface
     {
         header('Location: ' . Site::getConfig('basePath') . 'index.php/exam/phone/question', true, 302);
         exit();
+    }
+
+    /**
+     * 当前考场功能列表：仅使用 Exam 流程写入的会话与考场，不接收 basicId 参数
+     */
+    public function Page(): array
+    {
+        $basicModel = $this->request->getStore('basic');
+        if (!$basicModel instanceof BasicModel || !intval($basicModel->basicid)) {
+            error(['error' => '当前考场不存在或会话已失效', 'code' => 401]);
+        }
+
+        $basic = $basicModel->getRaw();
+        $exam = $basic['basicexam'] ?? [];
+        if (is_string($exam)) {
+            $exam = json_decode($exam, true) ?: [];
+        }
+        $model = intval(is_array($exam) ? ($exam['model'] ?? 0) : 0);
+        $basic['model'] = $model;
+        $basic['modelLabel'] = $model === 2 ? '正式考试' : '自由练习';
+
+        $menu = $model === 2
+            ? ExamService::formalMenu('', 'phone')
+            : ExamService::appMenu('', $model,'phone');
+
+        return [
+            'tpl' => 'Functions',
+            'data' => [
+                'pageTitle' => ($basic['basic'] ?? '当前考场') . ' - 功能列表',
+                'metaDescription' => $basic['basicdescribe'] ?? '',
+                'basic' => $basic,
+                'menu' => $menu,
+                // 功能列表自身不显示「返回功能列表」入口
+                'hideFunctionList' => true,
+            ],
+        ];
     }
 
     public function Index(): array
@@ -87,6 +123,8 @@ class Basic extends Controller implements ControllerInterface
                 'my' => $detail['my'],
                 'user' => $user ? $user->getRaw() : null,
                 'loginRedirect' => urlencode($currentUrl),
+                // 考场详情页不显示「返回功能列表」
+                'hideFunctionList' => true,
             ],
         ];
     }

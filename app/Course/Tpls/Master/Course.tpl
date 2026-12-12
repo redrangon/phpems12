@@ -38,8 +38,7 @@
                     rules="required"
                     required
             ></pe-input>
-            <pe-select id="testerSelector"
-                    class="moduleSelector"
+            <pe-select class="moduleSelector"
                     label="类型"
                     label-position="left"
                     label-width="90px"
@@ -62,13 +61,15 @@
                     placeholder="数字越大越靠前"
                     name="coursesequence"
             ></pe-input>
-            <pe-input
-                    label="资源地址"
-                    label-position="left"
-                    label-width="90px"
-                    placeholder="课件或视频地址"
-                    name="coursepath"
-            ></pe-input>
+            <div id="addCoursePathField" style="display:none;">
+                <pe-input
+                        label="资源地址"
+                        label-position="left"
+                        label-width="90px"
+                        placeholder="课件或视频地址"
+                        name="coursepath"
+                ></pe-input>
+            </div>
             <pe-textarea
                     label="简介"
                     label-position="left"
@@ -77,7 +78,7 @@
                     name="coursedescribe"
                     rows="4"
             ></pe-textarea>
-            <div id="testerRender"></div>
+            <div id="addTextEditor"></div>
             <input type="hidden" name="coursecsid"/>
             <input type="hidden" name="coursedirid"/>
         </pe-form>
@@ -117,13 +118,15 @@
                     placeholder="数字越大越靠前"
                     name="coursesequence"
             ></pe-input>
-            <pe-input
-                    label="资源地址"
-                    label-position="left"
-                    label-width="90px"
-                    placeholder="课件或视频地址"
-                    name="coursepath"
-            ></pe-input>
+            <div id="editCoursePathField" style="display:none;">
+                <pe-input
+                        label="资源地址"
+                        label-position="left"
+                        label-width="90px"
+                        placeholder="课件或视频地址"
+                        name="coursepath"
+                ></pe-input>
+            </div>
             <pe-textarea
                     label="简介"
                     label-position="left"
@@ -132,6 +135,7 @@
                     name="coursedescribe"
                     rows="4"
             ></pe-textarea>
+            <div id="editTextEditor"></div>
             <input type="hidden" name="courseid"/>
             <input type="hidden" name="coursecsid"/>
             <input type="hidden" name="coursedirid"/>
@@ -171,6 +175,12 @@ Pe.dom.ready(async function(){
     const delCourseBtn = document.getElementById('delCourseBtn');
     const backSubjectBtn = document.getElementById('backSubjectBtn');
     const upDirBtn = document.getElementById('upDirBtn');
+    const addModuleSelector = addDrawer.querySelector('.moduleSelector');
+    const editModuleSelector = editDrawer.querySelector('.moduleSelector');
+    const addTextEditor = document.getElementById('addTextEditor');
+    const editTextEditor = document.getElementById('editTextEditor');
+    const addCoursePathField = document.getElementById('addCoursePathField');
+    const editCoursePathField = document.getElementById('editCoursePathField');
     const moduleOptions = [
         {
             label: '文件夹', value: 'dir'
@@ -192,8 +202,67 @@ Pe.dom.ready(async function(){
         md: 'MarkDown',
     };
     moduleSearch.options = moduleOptions;
-    addDrawer.querySelector('.moduleSelector').options = moduleOptions;
-    editDrawer.querySelector('.moduleSelector').options = moduleOptions;
+    addModuleSelector.options = moduleOptions;
+    editModuleSelector.options = moduleOptions;
+    const readCourseText = (container) => {
+        const editor = container.querySelector('pe-editor, pe-md-editor');
+        return editor?.value ?? '';
+    };
+    const clearCourseTextEditor = (container) => {
+        render(html``, container);
+    };
+    const renderCourseTextEditor = (container, module, value = '') => {
+        if(module === 'html'){
+            render(html`
+                <pe-editor
+                        name="coursetext"
+                        label="内容"
+                        label-position="left"
+                        label-width="90px"
+                        placeholder="请输入图文内容"
+                        height="320px"
+                        .value=${value}
+                ></pe-editor>
+            `,container);
+        }else if(module === 'md'){
+            render(html`
+                <pe-md-editor
+                        name="coursetext"
+                        label="内容"
+                        label-position="left"
+                        label-width="90px"
+                        placeholder="请输入 Markdown 内容"
+                        height="360px"
+                        .value=${value}
+                ></pe-md-editor>
+            `,container);
+        }else{
+            clearCourseTextEditor(container);
+        }
+    };
+    const bindModuleEditor = (selector, container) => {
+        selector.addEventListener('pe-change', () => {
+            const value = readCourseText(container);
+            renderCourseTextEditor(container, selector.value, value);
+        });
+    };
+    bindModuleEditor(addModuleSelector, addTextEditor);
+    bindModuleEditor(editModuleSelector, editTextEditor);
+    const syncCoursePath = (module, container, clearOnHide = false) => {
+        const visible = module === 'video';
+        container.style.display = visible ? '' : 'none';
+        if(!visible && clearOnHide){
+            const input = container.querySelector('[name="coursepath"]');
+            if(input)input.value = '';
+        }
+    };
+    const bindCoursePath = (selector, container) => {
+        selector.addEventListener('pe-change', () => {
+            syncCoursePath(selector.value, container, true);
+        });
+    };
+    bindCoursePath(addModuleSelector, addCoursePathField);
+    bindCoursePath(editModuleSelector, editCoursePathField);
     const columns = [
         { key: 'courseid', title: '编号', width: '80px'},
         {
@@ -240,6 +309,8 @@ Pe.dom.ready(async function(){
                 }
                 const showEdit = async () => {
                     editForm.reset();
+                    renderCourseTextEditor(editTextEditor, row.coursemodule, row.coursetext ?? '');
+                    syncCoursePath(row.coursemodule, editCoursePathField);
                     editDrawer.open = true;
                     editForm.setValues({
                         courseid: row.courseid,
@@ -249,6 +320,7 @@ Pe.dom.ready(async function(){
                         coursesequence: row.coursesequence ?? 0,
                         coursepath: row.coursepath ?? '',
                         coursedescribe: row.coursedescribe ?? '',
+                        coursetext: row.coursetext ?? '',
                         coursecsid: csid,
                         coursedirid: dirid
                     });
@@ -364,9 +436,11 @@ Pe.dom.ready(async function(){
     });
     addCourseBtn.addEventListener('click',() => {
         addForm.reset();
+        renderCourseTextEditor(addTextEditor, 'video', '');
+        syncCoursePath('video', addCoursePathField);
         addDrawer.open = true;
         addForm.setValues({
-            coursemodule: 'course',
+            coursemodule: 'video',
             coursecsid: csid,
             coursedirid: dirid
         });
@@ -415,18 +489,6 @@ Pe.dom.ready(async function(){
             editDrawer.open = false;
         })
     })
-
-    const testerSelector = document.getElementById('testerSelector');
-    const testerRender = document.getElementById('testerRender');
-    render(html`
-        <pe-md-editor
-            label="简介"
-            label-position="left"
-            label-width="90px"
-            placeholder="请输入简介"
-        >
-        </pe-md-editor>
-    `,testerRender);
 })
 {/block}
 </script>

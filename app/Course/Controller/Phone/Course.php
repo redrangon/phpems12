@@ -16,7 +16,7 @@ use PHPEMS\Lib\Rules\ControllerInterface;
  */
 class Course extends Controller implements ControllerInterface
 {
-    static protected array $publicFlows = ['Auth', 'Course', 'Tpl'];
+    static protected array $publicFlows = ['Auth@user', 'Course', 'Tpl'];
     protected CourseSubject $subject;
 
     public function __construct(protected RequestInterface $request)
@@ -30,16 +30,6 @@ class Course extends Controller implements ControllerInterface
         return [
             'index' => 'Index',
         ];
-    }
-
-    static public function withFlows($action = 'index'): array
-    {
-        return ['Auth', 'Course', 'Tpl'];
-    }
-
-    static public function withOutFlows($action = 'index'): array
-    {
-        return ['Json'];
     }
 
     public function Index(): array

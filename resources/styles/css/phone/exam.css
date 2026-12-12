@@ -449,7 +449,7 @@ body {
     display: inline-flex;
     align-items: center;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: 5px;
     background: #f0f9f6;
     color: #047857;
     font-size: 14px;
@@ -591,11 +591,15 @@ body {
     gap: 6px;
     width: 100%;
     min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 10px;
     border: 1px solid var(--phone-green);
     border-radius: 10px;
     background: #fff;
     color: var(--phone-green);
     font-size: 16px;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
 }
 
@@ -1863,6 +1867,25 @@ body.qsheet-open {
 
 .q-textarea[hidden] {
     display: none;
+}
+
+.fill-input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d7e3dd;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--phone-text);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.fill-input:focus {
+    border-color: #2f8f5b;
+    outline: none;
 }
 
 .answer-sheet,
@@ -3288,3 +3311,97 @@ body.filter-open {
     font-size: 13px;
     text-decoration: none;
 }
+
+/* ==================== 练习中心菜单（手机端） ==================== */
+
+.exam-phone-menu {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 8px;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--phone-card-shadow);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.exam-phone-menu::-webkit-scrollbar {
+    display: none;
+}
+
+.exam-phone-menu-item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f1f5f3;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.exam-phone-menu-item.active {
+    background: var(--phone-green);
+    color: #fff;
+}
+
+.exam-phone-menu-item.disabled {
+    opacity: 0.45;
+}
+
+.exam-phone-menu-item.disabled span {
+    cursor: default;
+}
+
+/* ===== 强化训练（手机端） ===== */
+.drill-meta {
+    margin-top: 8px;
+    color: #9ca3af;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.drill-meta .drill-point {
+    display: block;
+    margin-bottom: 2px;
+    color: #7c3aed;
+}
+
+.drill-footer {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.drill-unsupported {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f9fafb;
+    color: #9ca3af;
+    font-size: 12px;
+}
+.drill-next {
+    color: #6b7280;
+    font-size: 11px;
+}
+.drill-empty-tip { margin-top: 8px; color: #9ca3af; font-size: 12px; text-align: center; }
+.drill-log-list { display: flex; flex-direction: column; gap: 10px; }
+.drill-log-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.drill-log-result { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.drill-log-result.right { background: #d1fae5; color: #047857; }
+.drill-log-result.wrong { background: #fee2e2; color: #b91c1c; }
+.drill-log-point { color: #7c3aed; font-size: 11px; }
+.drill-log-time { margin-left: auto; color: #9ca3af; font-size: 11px; }
+.drill-log-question { margin-top: 7px; color: #1f2937; font-size: 13px; line-height: 1.65; }
+.drill-log-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 7px; color: #6b7280; font-size: 11px; }
+
+/* ===== 练习记录清空入口（手机端） ===== */
+.practice-clear-btn { width: 100%; margin: 12px 0 4px; padding: 11px 14px; border: 1px solid #fecaca; border-radius: 9px; background: #fff; color: #b91c1c; font-size: 14px; font-weight: 600; }
+.practice-clear-btn:disabled { opacity: 0.6; }
+
+.wrong-export-phone { display: inline-block; margin-top: 10px; padding: 8px 12px; border: 1px solid #0f766e; border-radius: 8px; color: #0f766e; background: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+.wrong-export-phone:active { background: #ecfdf5; }

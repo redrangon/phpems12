@@ -13,6 +13,14 @@
             <pe-button id="refreshBtn">刷新</pe-button>
             <pe-button id="scanBtn" type="primary">扫描插件</pe-button>
         </div>
+        <pe-alert type="info" title="插件数据库安装方法" style="margin:0 0 10px 0;">
+            <div style="line-height:1.8;">
+                <div><strong>建表文件：</strong>放在 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">app/&lt;插件标识&gt;/Database/Migrations/*.sql</code>，表名使用 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">{{prefix}}</code> 占位符。</div>
+                <div><strong>执行安装：</strong>在服务器项目根目录运行 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">php cli/migrate.php migrate --scope=plugin:&lt;插件标识&gt;</code>。</div>
+                <div><strong>状态检查：</strong>使用 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">status</code> 或 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">verify</code> 子命令，作用域同为 <code style="padding:1px 5px;border-radius:4px;background:var(--pe-fill-color-light,#f7f8fa);font-family:Consolas,Menlo,monospace;">plugin:&lt;插件标识&gt;</code>。</div>
+                <div>插件数据库未就绪时，状态列会显示“待安装 / 安装中 / 安装失败 / 缺表”，并拒绝启用；后台页面不直接执行 DDL。</div>
+            </div>
+        </pe-alert>
         <div id="dbWarning" style="display:none;margin:0 0 10px 0;padding:9px 12px;border-radius:8px;background:#fff8e6;color:#b88230;font-size:13px;"></div>
         <pe-table id="pluginTable" row-key="key"></pe-table>
         <div style="padding:10px 0;">
@@ -81,6 +89,17 @@ Pe.dom.ready(async function(){
     const typeTag = (row) => row.isSystem
         ? tag('系统功能','#eef2f7','#5b6b7f')
         : tag(row.type || 'plugin','#e8f3ff','#2080f0');
+    const installTag = (row) => {
+        if(row.isSystem)return '';
+        const map = {
+            pending: {text: '待安装', bg: '#e8f3ff', color: '#2080f0'},
+            running: {text: '安装中', bg: '#fff8e6', color: '#b88230'},
+            failed: {text: '安装失败', bg: '#fdecec', color: '#d03050'},
+            missing: {text: '缺表', bg: '#f8e8f0', color: '#b0306a'},
+        };
+        const s = map[row.installState];
+        return s ? tag(s.text,s.bg,s.color) : '';
+    };
 
     const openManage = (row) => {
         if(!row?.adminUrl || !row?.canManage)return;
@@ -91,7 +110,7 @@ Pe.dom.ready(async function(){
         { key: 'name', title: '名称', width: '160px'},
         { key: 'key', title: '标识', width: '110px'},
         { key: 'type', title: '类型', width: '100px', render: (value,row) => typeTag(row)},
-        { key: 'statusText', title: '状态', width: '100px', render: (value,row) => statusTag(row)},
+        { key: 'statusText', title: '状态', width: '150px', render: (value,row) => html`<div style="display:flex;gap:4px;flex-wrap:wrap;">${statusTag(row)}${installTag(row)}</div>`},
         { key: 'vendor', title: '提供方', width: '100px'},
         { key: 'version', title: '版本', width: '90px', render: (value) => value || '—'},
         { key: 'hookCount', title: '监听器', width: '80px', render: (value) => Number(value || 0)},
@@ -139,6 +158,14 @@ Pe.dom.ready(async function(){
         if(!Array.isArray(rows) || rows.length === 0)return renderRow('运行中监听器','—');
         return renderBlock('运行中监听器',rows.map((row) => `${row.type} ${row.tag}  ${row.callback}  priority=${row.priority}  args=${row.acceptedArgs}`).join('\n'));
     };
+    const renderMigrations = (rows) => {
+        if(!Array.isArray(rows) || rows.length === 0)return renderRow('数据库迁移','—');
+        const text = rows.map((row) => {
+            const applied = row.appliedAt > 0 ? new Date(row.appliedAt * 1000).toLocaleString() : '';
+            return [row.name, row.statusText, applied, row.drift ? '校验和不一致' : ''].filter(Boolean).join('  ');
+        }).join('\n');
+        return renderBlock('数据库迁移', text);
+    };
 
     const showDetail = async (row) => {
         Pe.utils.showLoading('正在加载……');
@@ -151,6 +178,9 @@ Pe.dom.ready(async function(){
                 renderRow('类型',data.typeText),
                 renderRow('状态',data.statusText),
                 renderRow('管理入口',data.adminUrl || '—'),
+                renderRow('数据库状态',data.isSystem ? '系统功能' : data.installStateText),
+                renderMigrations(data.migrations),
+                renderRow('缺失表',(data.missingTables || []).join('、') || '—'),
                 renderRow('目录',data.path),
                 renderRow('提供方',data.vendor),
                 renderRow('版本',data.version || '—'),

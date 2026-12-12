@@ -9,7 +9,8 @@
             <span>待重做 <b>{$stats.pending}</b></span>
             <span>已掌握 <b>{$stats.mastered}</b></span>
         </div>
-        <p>答对后会自动进入“已掌握”，历史错误次数仍保留。</p>
+        <p>最近一次答对进入“已掌握”；强化训练按连续答对 5 次判定掌握。</p>
+        <a class="wrong-export-phone" href="index.php/exam/phone/wrong/export?status={$status}&typeId={$typeId}">导出 Word（最多 100 题）</a>
     </pe-card>
 
     <pe-phone-tabs class="wrong-status-tabs" type="capsule" link-mode active-key="{$status}">
@@ -44,9 +45,13 @@
                     {/if}
                     <div class="wrong-answer">
                         <div><span>你的答案</span><b class="user">{if $wrong.lastAnswerEmpty}未作答{else}{$wrong.lastAnswer|escape}{/if}</b></div>
-                        <div><span>正确答案</span><b>{$wrong.answer|escape}</b></div>
+                        {if $wrong.showCorrectAnswer}
+                            <div><span>正确答案</span><b>{$wrong.answer|escape}</b></div>
+                        {else}
+                            <div class="wrong-answer-tip"><span>判定</span><b>{$wrong.answerTip|escape}</b></div>
+                        {/if}
                     </div>
-                    {if $wrong.hasExplain}
+                    {if $wrong.hasExplain && $wrong.answerMode != 'mastery'}
                         <div class="wrong-explain"><b>解析</b>{$wrong.explainHtml|nofilter}</div>
                     {/if}
                     <div class="wrong-card-foot">
@@ -116,8 +121,11 @@
             }
             html += '<div class="wrong-answer">' +
                 '<div><span>你的答案</span><b class="user">' + (item.lastAnswerEmpty ? '未作答' : escapeHtml(item.lastAnswer)) + '</b></div>' +
-                '<div><span>正确答案</span><b>' + escapeHtml(item.answer) + '</b></div></div>';
-            if (item.hasExplain) {
+                (item.showCorrectAnswer
+                    ? '<div><span>正确答案</span><b>' + escapeHtml(item.answer) + '</b></div>'
+                    : '<div class="wrong-answer-tip"><span>判定</span><b>' + escapeHtml(item.answerTip) + '</b></div>') +
+                '</div>';
+            if (item.hasExplain && item.answerMode !== 'mastery') {
                 html += '<div class="wrong-explain"><b>解析</b>' + item.explainHtml + '</div>';
             }
             html += '<div class="wrong-card-foot"><span>作答 ' + item.attempts + ' 次 · 错 ' + item.wrongCount + ' 次</span>' +

@@ -14,7 +14,6 @@ use PHPEMS\Lib\Tpl\TplProvider;
 use PHPEMS\Lib\Utils\Style;
 
 define("TIME",time());
-define("SSL","OFF");
 require_once(PEPATH."/vendor/autoload.php");
 require_once (PEPATH."/boot/helpers.php");
 // 兜底：未捕获异常与致命错误统一走错误页（CLI 下内部自动跳过）

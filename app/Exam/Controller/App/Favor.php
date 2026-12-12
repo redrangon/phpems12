@@ -54,8 +54,8 @@ class Favor extends Controller implements ControllerInterface
             'index' => ['Auth','Exam','Tpl'],
             'data' => ['Auth','Exam','Json'],
             // 收藏/取消收藏不要求存在考试会话，阅卷页也能直接操作
-            'favor' => ['Auth','Json'],
-            'unfavor' => ['Auth','Json'],
+            'favor' => ['Auth@user','Json'],
+            'unfavor' => ['Auth@user','Json'],
         ];
         return $flows[$action] ?? static::$publicFlows;
     }
@@ -139,7 +139,7 @@ class Favor extends Controller implements ControllerInterface
                     'basicid' => intval($basic->basicid ?? 0),
                     'basic' => (string)($basic->basic ?? ''),
                 ],
-                'menu' => ExamService::appMenu('favorite'),
+                'menu' => ExamService::appMenu('favorite',intval($basic->basicexam['model'] ?? 0)),
                 'types' => $this->typeTabs(),
                 'favors' => $result['data'],
                 'total' => intval($result['total'] ?? 0),

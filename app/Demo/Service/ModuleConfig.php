@@ -15,4 +15,6 @@ class ModuleConfig extends BaseModuleConfig
     protected static array $requires = [];
     protected static ?string $hookRegistrar = DemoHooks::class;
     protected static string $version = '1.0.0';
+    /** 插件自有表（不带前缀），用于启用前校验迁移是否已建表。 */
+    protected static array $schemaTables = ['demo_note'];
 }

@@ -22,16 +22,6 @@ class Module extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'): array
-    {
-        return self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'): array
-    {
-        return [];
-    }
-
     public function Index(): array
     {
         error(['error' => '插件管理接口不存在', 'code' => 404]);

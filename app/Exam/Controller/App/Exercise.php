@@ -2,13 +2,13 @@
 
 namespace PHPEMS\App\Exam\Controller\App;
 
+use PHPEMS\App\Exam\Service\AnswerModeService;
 use PHPEMS\App\Exam\Service\AnswerService;
 use PHPEMS\App\Exam\Service\ExamService;
 use PHPEMS\App\Exam\Service\Model\Basic;
 use PHPEMS\App\Exam\Service\Model\Exercise as ExerciseModel;
 use PHPEMS\App\Exam\Service\Model\Point;
 use PHPEMS\App\Exam\Service\Model\Question;
-use PHPEMS\App\Exam\Service\Model\QuestionType;
 use PHPEMS\App\Exam\Service\Model\Relation;
 use PHPEMS\App\Exam\Service\Model\Section;
 use PHPEMS\App\Exam\Service\Model\Subject;
@@ -50,6 +50,7 @@ class Exercise extends Controller implements ControllerInterface
             'progress' => 'Progress',
             'paper' => 'Paper',
             'answer' => 'Answer',
+            'clear' => 'Clear',
         ];
     }
 
@@ -62,6 +63,7 @@ class Exercise extends Controller implements ControllerInterface
             'data' => ['Auth','Exam','Json'],
             'progress' => ['Auth','Exam','Json'],
             'answer' => ['Auth','Exam','Json'],
+            'clear' => ['Auth','Exam','Json'],
         ];
         return $flows[$action]??static::$publicFlows;
     }
@@ -106,19 +108,18 @@ class Exercise extends Controller implements ControllerInterface
                 'pageTitle' => '练习中心',
                 'metaDescription' => $basic->basicdescribe ?? '',
                 'catId' => intval($basic->basiccatid ?? 0),
-                'basicId' => intval($basic->basicid),
                 'basic' => [
-                    'basicid' => intval($basic->basicid),
                     'basic' => $basic->basic,
                     'basicdescribe' => $basic->basicdescribe,
                     'basicnumber' => intval($basic->basicnumber),
                     'model' => intval($basic->basicexam['model'] ?? 0),
                     'intime' => intval($basic->intime ?? 1),
                 ],
+                'basicId' => $basic->basicId,
                 'subject' => $subject,
                 'sections' => $sections,
                 'summary' => $summary,
-                'menu' => ExamService::appMenu('homework')
+                'menu' => ExamService::appMenu('exercise',intval($basic->basicexam['model'] ?? 0))
             ]
         ];
     }
@@ -189,6 +190,12 @@ class Exercise extends Controller implements ControllerInterface
                 $state = $states[intval($question['id'])] ?? null;
                 $question['attempts'] = intval($state['attempts'] ?? 0);
                 $question['lastAnswer'] = (string)($state['answer'] ?? '');
+                if(($question['answerMode'] ?? '') === AnswerModeService::MODE_MASTERY)
+                {
+                    $legacy = trim((string)$question['lastAnswer']);
+                    if($legacy === '1')$question['lastAnswer'] = 'A';
+                    elseif($legacy === '0')$question['lastAnswer'] = 'B';
+                }
                 $question['lastCorrect'] = $state['correct'] ?? null;
                 $question['firstCorrect'] = $state['firstCorrect'] ?? null;
                 $question['lastTime'] = intval($state['lastTime'] ?? 0);
@@ -291,7 +298,17 @@ class Exercise extends Controller implements ControllerInterface
             if($question['id'] === $questionId){ $target = $question; break; }
         }
         if(!$target)error(['error' => '该题不属于当前知识点']);
+        $mode = (string)($target['answerMode'] ?? AnswerModeService::MODE_CHOICE);
+        if($mode === AnswerModeService::MODE_MASTERY && !in_array(strtoupper($userAnswer), ['A', 'B'], true))
+        {
+            error(['error' => '请选择掌握情况']);
+        }
+        if($mode === AnswerModeService::MODE_EXACT && trim((string)($target['answer'] ?? '')) === '')
+        {
+            error(['error' => '该题未配置标准答案']);
+        }
         $correct = $this->judgeAnswer($target, $userAnswer);
+        if($correct === null)error(['error' => '无法判定该题答案']);
         $total = count($questions);
         $record = ['attempts' => 0, 'lastCorrect' => $correct, 'firstCorrect' => $correct];
         $number = 0;
@@ -330,17 +347,50 @@ class Exercise extends Controller implements ControllerInterface
         $pointStats = AnswerService::stats(intval($user->userid), intval($basic->basicid), $pointId);
         return [
             'correct' => $correct,
-            'answer' => $target['answer'],
+            'answer' => $mode === AnswerModeService::MODE_MASTERY ? '' : $target['answer'],
             'answerLetters' => $target['answerLetters'],
+            'answerMode' => $mode,
             'explain' => $target['explain'],
             'essay' => (bool)$target['essay'],
             'choice' => (bool)$target['choice'],
+            'multi' => (bool)($target['multi'] ?? false),
+            'exact' => (bool)($target['exact'] ?? false),
             'number' => $number,
             'total' => $total,
             'attempts' => intval($record['attempts'] ?? 0),
             'firstCorrect' => $record['firstCorrect'] ?? $correct,
             'lastCorrect' => $record['lastCorrect'] ?? $correct,
             'stats' => $pointStats
+        ];
+    }
+
+    /**
+     * 清空当前考场或指定知识点的练习记录（答题、练习进度、强化训练排期和记录）
+     */
+    public function Clear(): array
+    {
+        $user = $this->request->getUser();
+        $basic = $this->basic;
+        $rawPointId = $this->request->pointId ?? null;
+        $pointId = $rawPointId === null ? 0 : intval($rawPointId);
+        if($rawPointId !== null && (!ctype_digit((string)$rawPointId) || $pointId <= 0))error(['error' => '不存在的知识点']);
+        $pointName = '';
+        if($pointId > 0)
+        {
+            if(!in_array($pointId, $this->allPointIds(), true))error(['error' => '不存在的知识点']);
+            $pointName = (string)(Point::find($pointId)->point ?? '');
+        }
+        try {
+            $result = AnswerService::clearPractice(intval($user->userid), intval($basic->basicid), $pointId);
+        } catch (\Throwable $e) {
+            error(['error' => '清空失败：' . $e->getMessage()]);
+        }
+        return [
+            'message' => $pointId > 0
+                ? '已清空「' . $pointName . '」的练习记录'
+                : '已清空当前考场的练习记录',
+            'pointId' => $pointId,
+            'data' => $result
         ];
     }
 
@@ -352,7 +402,7 @@ class Exercise extends Controller implements ControllerInterface
     {
         $ids = array_column(Relation::getQuery()->select(['qkquestionid'])->where('qkpointid', $pointId)->get(), 'qkquestionid');
         if(!$ids)return [];
-        $typeNames = array_column(QuestionType::getAll(), 'questype', 'questid');
+        $types = AnswerModeService::typeMap();
         $rows = Question::getQuery()
             ->select(self::QUESTION_FIELDS)
             ->whereIn('questionid', $ids)
@@ -379,14 +429,14 @@ class Exercise extends Controller implements ControllerInterface
         {
             if(intval($row['questionisparent']) !== 1)
             {
-                $questions[] = $this->questionItem($row, $typeNames);
+                $questions[] = $this->questionItem($row, $types);
                 continue;
             }
             // 材料题：材料题干 + 逐个子题
             $material = ['id' => intval($row['questionid']), 'content' => $row['question']];
             foreach($children[intval($row['questionid'])] ?? [] as $child)
             {
-                $questions[] = $this->questionItem($child, $typeNames, $material);
+                $questions[] = $this->questionItem($child, $types, $material);
             }
         }
         // 题号按知识点内的实际顺序生成（index 从 0 开始，供前端定位）
@@ -402,17 +452,21 @@ class Exercise extends Controller implements ControllerInterface
     /**
      * 单题数据结构，供模板直出
      */
-    private function questionItem(array $row, array $typeNames, ?array $material = null): array
+    private function questionItem(array $row, array $types, ?array $material = null): array
     {
-        $options = RenderService::optionList($row['questionhtml'] ?? '');
+        $typeId = intval($row['questiontype'] ?? 0);
+        $meta = $types[$typeId] ?? AnswerModeService::meta($typeId);
         $answer = trim((string)($row['questionanswer'] ?? ''));
-        $letters = strtoupper(preg_replace('/[^A-Za-z]/', '', $answer));
+        $options = AnswerModeService::optionsFor($meta, RenderService::optionList($row['questionhtml'] ?? ''), $answer);
+        $letters = $meta['mode'] === AnswerModeService::MODE_MASTERY
+            ? 'A'
+            : AnswerModeService::answerLetters($meta, $answer);
         // 题型标签配色：1 单选 / 2 多选 / 3 不定项 / 4 判断 / 5、6 填空 / 7 问答
-        $tagClass = RenderService::typeTagKey(intval($row['questiontype']));
+        $tagClass = RenderService::typeTagKey($typeId);
         return [
             'id' => intval($row['questionid']),
-            'type' => intval($row['questiontype']),
-            'typeName' => $typeNames[$row['questiontype']] ?? '试题',
+            'type' => $typeId,
+            'typeName' => $meta['name'],
             'tagClass' => $tagClass,
             'content' => $row['question'],
             'options' => $options,
@@ -420,23 +474,37 @@ class Exercise extends Controller implements ControllerInterface
             'answerLetters' => $letters,
             'explain' => trim((string)($row['questiondescribe'] ?? '')),
             'material' => $material,
-            'choice' => count($options) > 0,
-            'multi' => strlen($letters) > 1,
-            'essay' => !count($options) || in_array(intval($row['questiontype']), [5,6,7], true)
+            'answerMode' => $meta['mode'],
+            'questsort' => $meta['sort'],
+            'questchoice' => $meta['choice'],
+            'choice' => $meta['isChoice'],
+            'multi' => $meta['multi'],
+            'exact' => $meta['isExact'],
+            'mastery' => $meta['isMastery'],
+            'essay' => $meta['isMastery'],
         ];
     }
 
     /**
-     * 选择型题目判对错；填空、问答题只给参考答案，不做判定
+     * 按作答模式判题：选择题按字母、定值填空按文本、主观题按 A/B。
      */
     private function judgeAnswer(array $question, string $userAnswer): ?bool
     {
-        if(!$question['choice'] || $question['essay'] || $question['answerLetters'] === '')return null;
-        $expected = str_split($question['answerLetters']);
-        $actual = str_split(strtoupper(preg_replace('/[^A-Za-z]/', '', $userAnswer)));
-        sort($expected);
-        sort($actual);
-        return $expected === $actual;
+        $mode = (string)($question['answerMode'] ?? AnswerModeService::MODE_CHOICE);
+        $meta = ['mode' => $mode, 'choice' => intval($question['questchoice'] ?? 0)];
+        if($mode === AnswerModeService::MODE_MASTERY)
+        {
+            $expected = 'A';
+        }
+        elseif($mode === AnswerModeService::MODE_EXACT)
+        {
+            $expected = (string)($question['answer'] ?? '');
+        }
+        else
+        {
+            $expected = (string)($question['answerLetters'] ?? '');
+        }
+        return AnswerModeService::judge($meta, $expected, $userAnswer);
     }
 
     /**

@@ -64,12 +64,12 @@ class Index extends Controller implements ControllerInterface
 
     public function Recharge():array
     {
-        $amount = $this->request->amount??0;
+        $amount = (int)($this->request->amount ?? 0);
         if($amount < 10)error('最少充值10积分');
         if($amount % 10 > 0)error('参数错误');
         $user = $this->request->getUser();
         $order = TradeOrder::fillWithInit([
-            'ordersn' => date('YmdHis').rand(100,999),
+            'ordersn' => date('YmdHis').str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT),
             'ordertitle' => "充值积分".$amount,
             'orderpassport' => $user->userpassport,
             'orderitems' => json_encode([
@@ -80,8 +80,8 @@ class Index extends Controller implements ControllerInterface
             ],true),
             'ordercreatetime' => TIME,
             'orderstatus' => 1,
-            'orderprice' => intval($amount / 10),
-            'orderrawprice' => intval($amount / 10),
+            'orderprice' => $amount / 10,
+            'orderrawprice' => $amount / 10,
         ]);
         $order->toValidate();
         $order->save();
@@ -110,8 +110,9 @@ class Index extends Controller implements ControllerInterface
         $page = $this->request->page??1;
         $limit = $this->request->limit??10;
         $user = $this->request->getUser();
-        $data = CertService::getCertQueryWithMember()->select(['ceid','cetitle','cethumb','cemsn','cemexpirytime'])
+        $data = CertService::getCertQueryWithMember()->select(['ceid','cemid','cetitle','cethumb','cemsn','cemtime','cemexpirytime'])
             ->where('cempassport' , $user->userpassport)
+            ->where('cemstatus', 1)
             ->where('cemexpirytime',">",TIME)
             ->orderBy('cemid', 'DESC')
             ->paginate($page,$limit);

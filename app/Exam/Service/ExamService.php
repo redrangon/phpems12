@@ -28,44 +28,22 @@ class ExamService
 {
     /**
      * 考试前台左侧公共菜单（练习中心、模拟考试、考试记录、习题收藏、试题库等页共用）
-     * $active 为当前页 key：homework / mock / history / favorite / bank
-     * 没有对应页面的入口为 disabled，模板统一渲染成「即将开放」
+     * $active 为当前页 key：homework / mock / history / favorite / wrong / bank
+     * 平台差异由 ExamMenuService 按 icon/href/order 映射解析，插件可通过 exam.menu.practice 注入。
      */
-    public static function appMenu(string $active = 'homework'): array
+    public static function appMenu(string $active = 'homework', int $model = 0, ?string $platform = null): array
     {
-        $items = [
-            ['key' => 'homework', 'label' => '课后练习', 'icon' => 'edit', 'href' => 'index.php/exam/app/exercise/page', 'disabled' => false],
-            ['key' => 'drill', 'label' => '强化训练', 'icon' => 'thumb-up', 'href' => '', 'disabled' => true],
-            ['key' => 'mock', 'label' => '模拟考试', 'icon' => 'time', 'href' => 'index.php/exam/app/mock', 'disabled' => false],
-            ['key' => 'history', 'label' => '考试记录', 'icon' => 'calendar', 'href' => 'index.php/exam/app/history', 'disabled' => false],
-            ['key' => 'favorite', 'label' => '习题收藏', 'icon' => 'star', 'href' => 'index.php/exam/app/favor/index', 'disabled' => false],
-            ['key' => 'wrong', 'label' => '错题重做', 'icon' => 'refresh', 'href' => 'index.php/exam/app/wrong/index', 'disabled' => false],
-            ['key' => 'bank', 'label' => '试题库', 'icon' => 'folder', 'href' => 'index.php/exam/app/question', 'disabled' => false],
-        ];
-        foreach($items as &$item)
-        {
-            $item['active'] = $item['key'] === $active;
-        }
-        unset($item);
-        return $items;
+        return ExamMenuService::practice($active,$model, $platform);
     }
 
     /**
-     * 正式考试左侧菜单：只保留正式考试与考试记录，避免正式考试期间接触练习/解析入口
+     * 正式考试左侧菜单：只保留正式考试与考试记录，避免正式考试期间接触练习/解析入口。
+     * 该方法不挂插件过滤器，插件无法向正式考试菜单注入入口。
      * $active 为当前页 key：exam / history
      */
-    public static function formalMenu(string $active = 'exam'): array
+    public static function formalMenu(string $active = 'exam', ?string $platform = null): array
     {
-        $items = [
-            ['key' => 'exam', 'label' => '正式考试', 'icon' => 'edit', 'href' => 'index.php/exam/app/exam', 'disabled' => false],
-            ['key' => 'history', 'label' => '考试记录', 'icon' => 'calendar', 'href' => 'index.php/exam/app/history?examType=2', 'disabled' => false],
-        ];
-        foreach($items as &$item)
-        {
-            $item['active'] = $item['key'] === $active;
-        }
-        unset($item);
-        return $items;
+        return ExamMenuService::formal($active, $platform);
     }
 
     public static function getBasicQueryWithMember():QueryBuilder
@@ -268,6 +246,41 @@ class ExamService
             $ids[] = $point['pointid'];
         }
         return $ids;
+    }
+
+    /**
+     * 读取科目在 subjectsetting 中配置的题型ID。
+     * 保持配置顺序，过滤重复、非法和题型表中不存在的ID；返回空数组表示没有有效配置。
+     */
+    public static function getSubjectQuestionTypeIds(int $subjectId):array
+    {
+        if ($subjectId <= 0) {
+            return [];
+        }
+        $subject = Subject::find($subjectId);
+        if (!$subject) {
+            return [];
+        }
+        $setting = $subject->subjectsetting ?? '';
+        if (is_string($setting)) {
+            $setting = json_decode($setting, true);
+        }
+        if (!is_array($setting)) {
+            return [];
+        }
+        $typeMap = AnswerModeService::typeMap();
+        $ids = [];
+        foreach ($setting as $rawId) {
+            if (!is_int($rawId) && !is_string($rawId)) {
+                continue;
+            }
+            $typeId = intval($rawId);
+            if ($typeId <= 0 || !isset($typeMap[$typeId]) || isset($ids[$typeId])) {
+                continue;
+            }
+            $ids[$typeId] = $typeId;
+        }
+        return array_values($ids);
     }
 
     public static function getPointQueryWithSection():QueryBuilder

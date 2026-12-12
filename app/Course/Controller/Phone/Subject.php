@@ -23,16 +23,6 @@ class Subject extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'): array
-    {
-        return self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'): array
-    {
-        return [];
-    }
-
     public function Index(): array
     {
         $csId = intval($_GET['csId'] ?? 0);

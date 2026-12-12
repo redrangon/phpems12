@@ -166,7 +166,7 @@
         };
 
         const renderResult = function (question, correct) {
-            const subjective = !!question.essay || !question.choice;
+            const subjective = question.answerMode === 'mastery';
             resultBox.hidden = false;
             if (correct === true) {
                 resultBox.className = 'result-card ok';
@@ -181,7 +181,7 @@
                 resultBox.className = 'result-card info';
                 resultBox.innerHTML = '<b>已提交，请对照参考答案</b>' + (question.answer ? '<div class="analysis">参考答案：' + escapeHtml(question.answer) + '</div>' : '');
             }
-            if (question.explain) {
+            if (question.explain && !subjective) {
                 const analysis = document.createElement('div');
                 analysis.className = 'analysis';
                 analysis.innerHTML = '<b>解析：</b>' + question.explain;
@@ -192,15 +192,17 @@
         const render = function (direction) {
             // 始终只渲染当前题卡，不把全部题目铺成 slide，控制 iOS 上的 DOM 内存占用
             const question = questions[index];
-            const subjective = !!question.essay || !question.choice;
+            const mode = question.answerMode || 'choice';
+            const subjective = mode === 'mastery';
+            const exact = mode === 'exact';
             answered = Number(question.attempts) > 0;
             const rawAnswer = question.lastAnswer || '';
-            selected = rawAnswer === '' ? [] : (!subjective ? rawAnswer.split('') : [rawAnswer]);
+            selected = rawAnswer === '' ? [] : (mode === 'choice' ? rawAnswer.split('') : [rawAnswer]);
             resultBox.hidden = true;
             resultBox.className = '';
             resultBox.innerHTML = '';
             qNo.textContent = '第 ' + (index + 1) + ' 题';
-            const typeLabel = subjective ? '主观题' : (question.multi ? '多选题' : '单选题');
+            const typeLabel = question.typeName || (subjective ? '主观题' : (question.multi ? '多选题' : '单选题'));
             qType.textContent = typeLabel;
             qType.className = 'q-type ' + (question.tagClass || 'fill');
             qContent.textContent = question.content || '';
@@ -219,7 +221,7 @@
             favorBtn.classList.remove('on');
             favorText.textContent = '收藏';
 
-            if (!subjective) {
+            if (mode === 'choice') {
                 question.options.forEach(function (option) {
                     const button = document.createElement('button');
                     button.type = 'button';
@@ -246,17 +248,25 @@
                     optionList.appendChild(button);
                 });
                 if (question.multi) submitBtn.hidden = false;
+            } else if (exact) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'fill-input';
+                input.autocomplete = 'off';
+                input.placeholder = '请输入与标准答案完全一致的答案';
+                input.value = rawAnswer;
+                input.addEventListener('input', function () {
+                    selected = input.value.trim() === '' ? [] : [input.value.trim()];
+                });
+                optionList.appendChild(input);
+                submitBtn.hidden = false;
             } else {
-                [
-                    {value: '1', mark: '✓', text: '掌握'},
-                    {value: '0', mark: '×', text: '未掌握'}
-                ].forEach(function (item) {
+                question.options.forEach(function (item) {
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = 'option';
                     button.dataset.value = item.value;
-                    button.innerHTML = '<span class="option-letter"></span><span class="option-text"></span>';
-                    button.querySelector('.option-letter').textContent = item.mark;
+                    button.innerHTML = '<span class="option-letter">' + item.value + '</span><span class="option-text"></span>';
                     button.querySelector('.option-text').textContent = item.text;
                     button.addEventListener('click', function () {
                         if (answered || Date.now() < suppressClickUntil) return;
@@ -272,14 +282,17 @@
 
             if (answered) {
                 submitBtn.disabled = true;
-                const inferred = subjective
-                    ? (question.lastAnswer === '1' ? true : (question.lastAnswer === '0' ? false : null))
-                    : (question.lastCorrect === true ? true : (question.lastCorrect === false ? false : null));
+                const inferred = question.lastCorrect === true ? true : (question.lastCorrect === false ? false : null);
+                const fill = optionList.querySelector('.fill-input');
+                if (fill) {
+                    fill.disabled = true;
+                    fill.value = rawAnswer;
+                }
                 optionList.querySelectorAll('.option').forEach(function (item) {
                     const value = item.dataset.value;
                     item.disabled = true;
                     if (selected.indexOf(value) !== -1) item.classList.add('selected');
-                    if (subjective) {
+                    if (mode === 'mastery') {
                         if (item.dataset.value === selected[0]) {
                             item.classList.add(inferred === true ? 'correct' : 'wrong');
                         }
@@ -317,12 +330,22 @@
             if (answered) return;
             const question = questions[index];
             const submitIndex = index;
-            const subjective = !!question.essay || !question.choice;
+            const mode = question.answerMode || 'choice';
+            const subjective = mode === 'mastery';
+            if (mode === 'exact') {
+                const fill = optionList.querySelector('.fill-input');
+                const value = fill ? fill.value.trim() : '';
+                if (!value) {
+                    Phone.toast('请先填写答案');
+                    return;
+                }
+                selected = [value];
+            }
             if (!selected.length) {
                 Phone.toast(subjective ? '请选择掌握情况' : '请先选择答案');
                 return;
             }
-            const answer = selected.slice().sort().join('');
+            const answer = mode === 'choice' ? selected.slice().sort().join('') : selected[0];
 
             // 先锁定状态，避免请求返回前重复点击选项造成重复提交
             answered = true;
@@ -333,20 +356,16 @@
                     questionId: question.id,
                     answer: answer
                 };
-                if (subjective) payload.mastery = 1;
                 const result = await request('index.php/exam/phone/exercise/answer', payload);
 
                 // 请求期间如果已切到其他题，丢弃这次结果，避免污染新题卡
                 if (index !== submitIndex) return;
 
-                let correct = result.correct;
-                if (subjective && (correct === null || correct === undefined)) {
-                    correct = selected[0] === '1';
-                }
+                const correct = result.correct === true ? true : (result.correct === false ? false : null);
 
                 optionList.querySelectorAll('.option').forEach(function (item) {
                     item.disabled = true;
-                    if (subjective) {
+                    if (mode === 'mastery') {
                         if (item.dataset.value === selected[0]) {
                             item.classList.add(correct === true ? 'correct' : 'wrong');
                         }
@@ -359,6 +378,11 @@
                         item.classList.add('wrong');
                     }
                 });
+                const fill = optionList.querySelector('.fill-input');
+                if (fill) {
+                    fill.disabled = true;
+                    fill.value = answer;
+                }
                 renderResult(question, correct);
                 renderStats(result.stats);
                 submitBtn.disabled = true;

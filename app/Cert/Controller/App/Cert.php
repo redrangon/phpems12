@@ -2,20 +2,15 @@
 
 namespace PHPEMS\App\Cert\Controller\App;
 
-use Exception;
-use PHPEMS\App\Cert\Service\CertMaker;
 use PHPEMS\App\Cert\Service\CertService;
 use PHPEMS\App\Cert\Service\Model\CertMember;
-use PHPEMS\App\Member\Service\Model\Member;
-use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
-
+use PHPEMS\Lib\Utils\FileResponse;
 
 class Cert extends Controller implements ControllerInterface
 {
-    
-    static protected array $publicFlows = ['Auth','Json'];
+    static protected array $publicFlows = ['Auth@user', 'Json'];
 
     static public function getRoutes():array
     {
@@ -26,51 +21,55 @@ class Cert extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??static::$publicFlows;
-    }
-
     static public function withOutFlows($action = 'index'):array
     {
-        $outFlows = [];
+        // 图片接口直接输出二进制，必须登录，不经过 Json 包装。
+        $outFlows = [
+            'image' => ['Json'],
+        ];
         return $outFlows[$action]??[];
     }
 
-    public function CertImage():array
+    /**
+     * 输出本人证书图片。
+     *
+     * 参数：cemId 证书记录 ID；download=1 时以附件下载，否则内联预览。
+     */
+    public function CertImage(): void
     {
-        $cemId = $this->request->cemId??null;
-        if(!$cemId)error(['error' => '证书不存在']);
-        $certMember = CertMember::find($cemId);
-        if(!$certMember->cemId || !$certMember->cemstatus)error(['error' => '证书不存在']);
-        $certImage = CertMaker::create($certMember->cemId);
-        $cert = \PHPEMS\App\Cert\Service\Model\Cert::find($certMember->cemceid);
-        if(!$certImage->isCached($cert->cetpl))
-        {
-            $member = Member::findByPassport($certMember->cempassport);
-            $setting = $cert->cetags;
-            $info = [
-                'name' => $member->mname,
-                'passport' => $member->mpassport,
-                'pubtime' => $certMember->cemtime,
-                'certsn' => $certMember->cemsn
-            ];
-            $searchKeys = array_map(function($key) {
-                return "\{$key\}";
-            } , array_keys($info));
-            $replaceMap = array_combine($searchKeys, $info);
-            $result = strtr($setting, $replaceMap);
-            $imgSettings = array();
-            $settings = explode("\n",$setting);
-            foreach($settings as $setting)
-            {
-                $setting = explode(',',trim($setting));
-                $imgSettings[] = $setting;
-            }
-            $certImage->render($cert->cetpl,$imgSettings);
+        $cemId = (int)($this->request->cemId ?? 0);
+        if ($cemId <= 0) {
+            error(['error' => '证书不存在', 'code' => 404]);
         }
-        return ['image' => $certImage->getCertImage()];
+
+        $certMember = CertMember::find($cemId);
+        if (!$certMember->cemid || !(int)$certMember->cemstatus) {
+            error(['error' => '证书不存在', 'code' => 404]);
+        }
+
+        $user = $this->request->getUser();
+        if (!$user || (string)$certMember->cempassport === '' || strcasecmp(
+            (string)$user->userpassport,
+            (string)$certMember->cempassport
+        ) !== 0) {
+            error(['error' => '无权查看该证书', 'code' => 403]);
+        }
+
+        if ((int)$certMember->cemexpirytime > 0 && (int)$certMember->cemexpirytime < TIME) {
+            error(['error' => '证书已过期', 'code' => 404]);
+        }
+
+        $path = CertService::buildCertificate($certMember);
+        $download = (bool)($this->request->download ?? false);
+
+        FileResponse::send(
+            $path,
+            'image/png',
+            CertService::downloadName($certMember),
+            'png',
+            $_SERVER['HTTP_RANGE'] ?? null,
+            $download ? 'attachment' : 'inline'
+        );
     }
 
     /**
@@ -109,6 +108,10 @@ class Cert extends Controller implements ControllerInterface
         if($cemId) {
             $data = CertMember::find($cemId)->getRaw();
             if($data) {
+                $user = $this->request->getUser();
+                if((string)($data['cempassport'] ?? '') !== (string)($user?->userpassport ?? '')) {
+                    error(['error' => '无权查看该证书', 'code' => 403]);
+                }
                 $data['cemtime'] = $data['cemtime'] > 0 ? date('Y-m-d H:i:s', $data['cemtime']) : '';
                 $data['cemexpirytime'] = $data['cemexpirytime'] > 0 ? date('Y-m-d H:i:s', $data['cemexpirytime']) : '';
             }

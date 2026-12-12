@@ -16,13 +16,15 @@ class FileResponse
      * @param string      $filename 展示用文件名（可含中文）
      * @param string      $ext      兜底扩展名
      * @param string|null $range    原始 Range 头，null/空表示整文件
+     * @param string|null $disposition 强制 inline / attachment；null 按 MIME 自动判断
      */
     public static function send(
         string $realPath,
         string $mime,
         string $filename,
         string $ext = '',
-        ?string $range = null
+        ?string $range = null,
+        ?string $disposition = null
     ): void {
         $size = (int)filesize($realPath);
         $span = self::parseRange((string)$range, $size);
@@ -43,7 +45,9 @@ class FileResponse
         header('Content-Type: ' . $mime);
         header('Content-Length: ' . $length);
         // 仅图片与 PDF 允许内联预览，其余（Office 文档等）强制作为附件下载
-        $disposition = in_array($mime, AttachPolicy::inlineMimes(), true) ? 'inline' : 'attachment';
+        $disposition = in_array($disposition, ['inline', 'attachment'], true)
+            ? $disposition
+            : (in_array($mime, AttachPolicy::inlineMimes(), true) ? 'inline' : 'attachment');
         header('Content-Disposition: ' . $disposition . '; ' . self::dispositionFilename($filename, $ext));
         header('Accept-Ranges: bytes');
         if ($partial) {

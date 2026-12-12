@@ -21,11 +21,34 @@ final class DemoHooks
             3,
             'demo'
         );
+//        $manager->addFilter(
+//            'exam.menu.practice',
+//            [self::class, 'addExamMenu'],
+//            10,
+//            3,
+//            'demo'
+//        );
     }
 
     public static function addBanner(array $data, array $result = [], ?string $tpl = null): array
     {
         $data['demoBanner'] = '演示插件已启用：Hook source=demo，模板=' . ($tpl ?: 'unknown');
+        return $data;
+    }
+
+    public static function addExamMenu(array $data,array $args): array
+    {
+        $data[] = [
+            'key' => 'demo',
+            'label' => '演示',
+            'icon' => ['app' => 'edit', 'phone' => 'edit'],
+            'href' => [
+                'app' => 'index.php/exam/app/exercise/page',
+                'phone' => 'index.php/exam/phone/exercise/page',
+            ],
+            'order' => ['app' => 10, 'phone' => 10],
+            'disabled' => false,
+        ];
         return $data;
     }
 }

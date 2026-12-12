@@ -11,23 +11,14 @@ use PHPEMS\Lib\Utils\Messenger\MessengerProvider;
 
 class Index extends Controller implements ControllerInterface
 {
+    static protected array $publicFlows = ['Json'];
+
     static public function getRoutes():array
     {
         return [
             'captcha' => 'Captcha',
             'send' => 'SendMessage',
         ];
-    }
-
-    static public function withFlows($action = 'index'):array
-    {
-        return ['Json'];
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
     }
 
     public function SendMessage():array

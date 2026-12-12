@@ -1,0 +1,371 @@
+/* 课后练习讨论（PC） */
+
+.discuss-slot:empty {
+    display: none;
+}
+
+.discuss-slot {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #cfe4d8;
+    font-size: 14px;
+    color: #374151;
+}
+
+.discuss,
+.discuss-slot {
+    box-sizing: border-box;
+}
+
+.discuss {
+    max-width: 100%;
+    line-height: 1.6;
+}
+
+/* 答案区入口 */
+
+.discuss-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #d7e5dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #0f766e;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.discuss-entry:hover {
+    border-color: #0f766e;
+    background: #f8fcfa;
+}
+
+.discuss-entry:focus-visible {
+    outline: 2px solid rgba(15, 118, 110, 0.24);
+    outline-offset: 2px;
+}
+
+.discuss-entry-title {
+    flex: 1;
+}
+
+.discuss-entry-count {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 10px;
+    background: #e8f5ef;
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: center;
+}
+
+.discuss-entry-arrow {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin-left: 2px;
+    border-top: 1.5px solid #94a3b8;
+    border-right: 1.5px solid #94a3b8;
+    transform: rotate(45deg);
+}
+
+.discuss-locked {
+    padding: 12px 14px;
+    border: 1px solid #dbe7df;
+    border-radius: 8px;
+    background: #fbfefc;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.discuss-locked .discuss-locked-title {
+    color: #0f766e;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.discuss-locked p {
+    margin: 0;
+}
+
+/* 右侧抽屉（pe-drawer） */
+
+#discussDrawer {
+    --pe-color-primary: #0f766e;
+    --pe-color-primary-hover: #0b5f58;
+    --pe-color-primary-light: #e8f5ef;
+    --pe-border-color: #d7e5dc;
+}
+
+.discuss-drawer-subtitle {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.discuss-list {
+    padding-top: 2px;
+}
+
+.discuss-post {
+    padding: 14px 0;
+    border-bottom: 1px solid #edf2ef;
+}
+
+.discuss-post:last-child {
+    border-bottom: none;
+}
+
+.discuss-head {
+    display: flex;
+    gap: 9px;
+}
+
+.discuss-avatar {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #dff4ea;
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 30px;
+    text-align: center;
+}
+
+.discuss-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.discuss-head-main,
+.discuss-reply-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.discuss-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.discuss-author {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.discuss-time {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.discuss-content {
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.discuss-post-foot {
+    margin-top: 5px;
+}
+
+.discuss-reply-btn,
+.discuss-text-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #0f766e;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.discuss-reply-btn:hover,
+.discuss-text-btn:hover {
+    text-decoration: underline;
+}
+
+.discuss-replies {
+    margin: 9px 0 0 39px;
+    padding: 8px 10px;
+    border-left: 2px solid #d7e5dc;
+    border-radius: 0 6px 6px 0;
+    background: #f8fbf9;
+}
+
+.discuss-reply {
+    display: flex;
+    gap: 8px;
+    padding: 7px 0;
+}
+
+.discuss-reply + .discuss-reply {
+    border-top: 1px dashed #e3ece6;
+}
+
+.discuss-reply .discuss-avatar {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+    line-height: 24px;
+}
+
+.discuss-reply .discuss-meta {
+    margin-bottom: 1px;
+}
+
+.discuss-reply .discuss-content {
+    font-size: 13px;
+}
+
+.discuss-empty,
+.discuss-loading {
+    padding: 36px 14px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.discuss-more-wrap {
+    padding: 8px 0 4px;
+    text-align: center;
+}
+
+.discuss-mine {
+    margin: 14px 0 16px;
+    padding: 10px 12px;
+    border: 1px solid #fde7c7;
+    border-radius: 8px;
+    background: #fffbf3;
+}
+
+.discuss-mine-title {
+    margin-bottom: 7px;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.discuss-mine-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #f3dfc2;
+}
+
+.discuss-mine-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.discuss-mine-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.discuss-status {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 17px;
+}
+
+.discuss-status-0 {
+    background: #fff3e2;
+    color: #b45309;
+}
+
+.discuss-status-2 {
+    background: #fef1f1;
+    color: #b91c1c;
+}
+
+.discuss-audit-note {
+    margin-top: 4px;
+    color: #b45309;
+    font-size: 12px;
+}
+
+.discuss-mine-actions {
+    margin-top: 4px;
+}
+
+/* 抽屉底部发布区（pe-drawer footer slot） */
+
+.discuss-drawer-form {
+    width: 100%;
+}
+
+.discuss-form-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+}
+
+.discuss-hint {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+pe-textarea[data-discuss-text] {
+    display: flex;
+    width: 100%;
+}
+
+pe-button[data-discuss-submit] {
+    flex: 0 0 auto;
+}
+
+.discuss-reply-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 6px 9px;
+    border: 1px solid #cfe4d8;
+    border-radius: 6px;
+    background: #f2fbf6;
+    color: #0f766e;
+    font-size: 12px;
+}
+
+.discuss-reply-chip[hidden] {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .discuss-form-foot {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    pe-button[data-discuss-submit] {
+        align-self: flex-end;
+    }
+}

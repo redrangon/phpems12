@@ -20,7 +20,7 @@ use PHPEMS\Lib\Rules\ControllerInterface;
 class Basic extends Controller implements ControllerInterface
 {
 
-    static protected array $publicFlows = ['Tpl'];
+    static protected array $publicFlows = ['Auth','Json'];
 
     protected BasicModel $basic;
 
@@ -52,11 +52,9 @@ class Basic extends Controller implements ControllerInterface
     static public function withFlows($action = 'index'):array
     {
         $flows = [
-            'index' => ['Auth','Tpl'],
-            'info' => ['Auth','Json'],
-            'price' => ['Auth','Json'],
-            'buy' => ['Auth','Json'],
-            'session' => ['Auth','Json'],
+            'index' => array_merge(static::$publicFlows, ['Tpl']),
+            'buy' => ['Auth@user','Json'],
+            'session' => ['Auth@user','Json'],
             'current' => ['Auth','Exam','Json']
         ];
         return $flows[$action]??self::$publicFlows;
@@ -240,7 +238,7 @@ class Basic extends Controller implements ControllerInterface
                 'number' => ExamService::countBasicQuestions($basic),
                 'minutes' => intval($papers[0]['examtotaltime'] ?? 0),
                 'passmark' => floatval($papers[0]['exampassmark'] ?? 0),
-                'joined' => intval(History::getQuery()->where('ehbasicid', $basicId)->count())
+                'joined' => $basic['basicnumber']
             ],
             'my' => $my
         ];

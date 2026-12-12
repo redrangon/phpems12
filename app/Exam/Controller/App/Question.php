@@ -68,7 +68,7 @@ class Question extends Controller implements ControllerInterface
     {
         if(intval($this->basic->basicexam['model'] ?? 0) !== 0)
         {
-            error(['error' => '正式考试期间不能浏览试题库']);
+            error(['error' => '管理员设置了不能浏览试题库']);
         }
         $types = [];
         foreach(QuestionType::getQuery()->select(['questid','questype'])->get() as $row)
@@ -90,7 +90,7 @@ class Question extends Controller implements ControllerInterface
                     'basicid' => intval($basic->basicid ?? 0),
                     'basic' => (string)($basic->basic ?? ''),
                 ],
-                'menu' => ExamService::appMenu('bank'),
+                'menu' => ExamService::appMenu('question',intval($basic->basicexam['model'] ?? 0)),
                 'types' => $types,
                 'typesJson' => json_encode($types, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
                 'sectionsJson' => json_encode($this->buildSectionPoint(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),

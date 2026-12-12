@@ -22,7 +22,9 @@ final class ModuleDescriptor
         public readonly ?string $hookRegistrar,
         public readonly string $version,
         public readonly string $path,
-        public readonly string $adminEntry = ''
+        public readonly string $adminEntry = '',
+        /** 插件声明的数据库表（不带表前缀）。 */
+        public readonly array $schemaTables = []
     ) {}
 
     public function isSystem(): bool
@@ -54,6 +56,7 @@ final class ModuleDescriptor
             'version' => $this->version,
             'dir' => basename(str_replace('\\', '/', $this->path)),
             'adminEntry' => $this->adminEntry,
+            'schemaTables' => $this->schemaTables,
         ];
     }
 
@@ -89,6 +92,14 @@ final class ModuleDescriptor
 
         $root = defined('PEPATH') ? PEPATH : dirname(__DIR__, 3);
 
+        $schemaTables = [];
+        foreach ((array)($data['schemaTables'] ?? []) as $table) {
+            $table = trim((string)$table);
+            if ($table !== '' && preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+                $schemaTables[] = $table;
+            }
+        }
+
         return new self(
             $key,
             (string)($data['name'] ?? $dir),
@@ -100,7 +111,8 @@ final class ModuleDescriptor
             $hookRegistrar,
             (string)($data['version'] ?? ''),
             rtrim($root, '/\\') . '/app/' . $dir,
-            $adminEntry
+            $adminEntry,
+            $schemaTables
         );
     }
 }

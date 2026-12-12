@@ -127,6 +127,15 @@ final class HookCatalog
                 "Hook::addFilter('template.data', function (\$data, \$result, \$tpl) {\n    \$data['demo'] = 'ok';\n    return \$data;\n}, 10, 3, 'demo');"
             ),
             self::entry(
+                'exam.menu.practice',
+                'filter',
+                '练习中心菜单解析后、排序前过滤；正式考试菜单不执行该过滤器。',
+                ['items' => ['array', '已按平台解析的菜单项'], 'context' => ['array', 'platform / active / user 上下文']],
+                'array',
+                'app/Exam/Service/ExamMenuService.php',
+                "Hook::addFilter('exam.menu.practice', function (\$items, array \$context) {\n    \$items[] = [\n        'key' => 'demo_entry',\n        'label' => '示例入口',\n        'href' => ['app' => 'index.php/exam/app/question', 'phone' => 'index.php/exam/phone/question'],\n        'icon' => 'star',\n        'order' => 90,\n    ];\n    return \$items;\n}, 10, 2, 'demo');"
+            ),
+            self::entry(
                 'paper.setting.data',
                 'filter',
                 '试卷设置数据保存前过滤。',

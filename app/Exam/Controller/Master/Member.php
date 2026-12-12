@@ -36,10 +36,10 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Tpl']
-        ];
-        return $flows[$action]??self::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Tpl']);
+        }
+        return static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
@@ -52,17 +52,20 @@ class Member extends Controller implements ControllerInterface
 
     public function RefreshNumber():array
     {
-        $basicId = $this->request->basicId??null;
-        if($basicId)
+        $ids = $this->request->ids??[];
+        if(!empty($ids))
         {
-            $basic = Basic::find($basicId);
-            if(!$basic->basicId) error(['error' => '考场不存在']);
-            $query = ExamMember::getQuery()->where('embasicId', $basicId);
-            $number = $query->count();
-            if($number != $basic->basicNumber)
+            foreach($ids as $basicId)
             {
-                $basic->basicNumber = $number;
-                $basic->save();
+                $basic = Basic::find($basicId);
+                if(!$basic->basicId) error(['error' => '考场不存在']);
+                $query = ExamMember::getQuery()->where('embasicId', $basicId);
+                $number = $query->count();
+                if($number != $basic->basicNumber)
+                {
+                    $basic->basicNumber = $number;
+                    $basic->save();
+                }
             }
         }
         return ['msg' => '刷新成功'];

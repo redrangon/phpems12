@@ -85,7 +85,7 @@ class Mock extends Controller implements ControllerInterface
                 'examNumber' => $data['examNumber'],
                 'usedNumber' => $data['usedNumber'],
                 'guide' => $this->guide(),
-                'menu' => ExamService::appMenu('mock'),
+                'menu' => ExamService::appMenu('mock',intval($basic->basicexam['model'] ?? 0)),
             ]
         ];
     }

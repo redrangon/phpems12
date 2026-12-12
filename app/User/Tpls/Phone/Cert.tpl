@@ -12,6 +12,19 @@
             <button class="btn-primary" id="certMore" type="button">加载更多</button>
         </div>
     </pe-card>
+    <div id="certViewer" class="cert-viewer">
+        <div class="cert-viewer-head">
+            <span id="certViewerTitle">证书预览</span>
+            <button id="certViewerClose" type="button">关闭</button>
+        </div>
+        <div id="certViewerBody" class="cert-viewer-body">
+            <div id="certViewerLoading" class="cert-viewer-loading">正在生成证书…</div>
+            <img id="certViewerImg" alt="证书图片" hidden />
+        </div>
+        <div class="cert-viewer-foot">
+            <a id="certViewerDownload" class="btn-primary" href="#" rel="noopener">下载证书</a>
+        </div>
+    </div>
 {/block}
 
 <script type="module">
@@ -25,17 +38,58 @@
         const moreWrap = document.getElementById('certMoreWrap');
         const moreButton = document.getElementById('certMore');
         const totalLabel = document.getElementById('certTotal');
+        const viewer = document.getElementById('certViewer');
+        const viewerBody = document.getElementById('certViewerBody');
+        const viewerTitle = document.getElementById('certViewerTitle');
+        const viewerClose = document.getElementById('certViewerClose');
+        const viewerLoading = document.getElementById('certViewerLoading');
+        const viewerImg = document.getElementById('certViewerImg');
+        const viewerDownload = document.getElementById('certViewerDownload');
         let page = 1;
         let total = 0;
         let rows = [];
         let busy = false;
+
+        const certImageUrl = (cemId, download = false) =>
+            `index.php/cert/app/cert/image?cemId=${encodeURIComponent(cemId)}${download ? '&download=1' : ''}`;
+
+        const closeCertViewer = function () {
+            viewer.classList.remove('open');
+            viewerImg.removeAttribute('src');
+            document.body.style.overflow = '';
+        };
+
+        const openCertViewer = function (item) {
+            if (!item?.cemid) {
+                Phone.fail(new Error('该证书暂不支持查看'));
+                return;
+            }
+            viewerTitle.textContent = Phone.text(item.cetitle, '证书预览');
+            viewerLoading.hidden = false;
+            viewerLoading.textContent = '正在生成证书…';
+            viewerImg.hidden = true;
+            viewerImg.onload = function () {
+                viewerLoading.hidden = true;
+                viewerImg.hidden = false;
+            };
+            viewerImg.onerror = function () {
+                viewerImg.hidden = true;
+                viewerLoading.hidden = false;
+                viewerLoading.textContent = '证书图片生成失败，请稍后重试';
+            };
+            viewerImg.src = certImageUrl(item.cemid);
+            viewerDownload.href = certImageUrl(item.cemid, true);
+            viewer.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        };
 
         const renderCert = function (item) {
             const title = Phone.text(item.cetitle, '未命名证书');
             const serial = Phone.text(item.cemsn, '—');
             const expire = Phone.text(item.cemexpirytime, '—');
             return html`
-                <div class="feature-card user-feature-card cert-feature-card">
+                <div class="feature-card user-feature-card cert-feature-card${item.cemid ? ' cert-card-clickable' : ''}"
+                     @click=${() => item.cemid && openCertViewer(item)}>
                     <div class="feature-media">
                         <div class="phone-media-empty"><pe-icon name="star" size="48"></pe-icon></div>
                         ${item.cethumb
@@ -48,6 +102,7 @@
                         <div class="feature-meta">证书编号：${serial}</div>
                         <div class="feature-extra">
                             <span class="feature-expire"><pe-icon name="time" size="14"></pe-icon>有效期至 ${expire}</span>
+                            ${item.cemid ? html`<span class="cert-view-tip">点击查看</span>` : nothing}
                         </div>
                     </div>
                 </div>
@@ -92,6 +147,17 @@
             }
         };
 
+        viewerClose.addEventListener('click', closeCertViewer);
+        viewer.addEventListener('click', function (event) {
+            if (event.target === viewer) {
+                closeCertViewer();
+            }
+        });
+        viewerBody.addEventListener('click', function (event) {
+            if (event.target === viewerBody) {
+                closeCertViewer();
+            }
+        });
         moreButton.addEventListener('click', load);
         load();
     });

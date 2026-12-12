@@ -12,7 +12,7 @@
 </head>
 <body class="phone-body {block name="bodyClass"}{/block}">
 <div class="phone-shell">
-    <pe-phone-header title="考试" back-href="index.php/exam/phone"></pe-phone-header>
+    <pe-phone-header title="考试" back-href="index.php/exam/phone" detail-href="{if $basicId}{if !$hideFunctionList}index.php/exam/phone/basic/page{/if}{/if}" detail-label="返回功能列表"></pe-phone-header>
     <main class="phone-main">
         {block name="appContent"}{/block}
     </main>
@@ -20,6 +20,19 @@
 
 <script type="module">
     const layOutInit = function () {
+        const examMenu = document.querySelector('.exam-phone-menu');
+        const activeMenu = examMenu ? examMenu.querySelector('.exam-phone-menu-item.active') : null;
+        const alignActiveMenu = function () {
+            if (!examMenu || !activeMenu || examMenu.scrollWidth <= examMenu.clientWidth) return;
+            const menuRect = examMenu.getBoundingClientRect();
+            const activeRect = activeMenu.getBoundingClientRect();
+            examMenu.scrollLeft += activeRect.left - menuRect.left - (examMenu.clientWidth - activeRect.width) / 2;
+        };
+        if (examMenu && activeMenu) {
+            alignActiveMenu();
+            requestAnimationFrame(alignActiveMenu);
+        }
+
         document.querySelectorAll('.page-fab').forEach(function (fab) {
             const drawer = document.getElementById(fab.getAttribute('aria-controls'));
             if (!drawer) return;

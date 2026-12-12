@@ -27,10 +27,10 @@ class Course extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Tpl']
-        ];
-        return $flows[$action]??static::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Tpl']);
+        }
+        return static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
@@ -59,6 +59,7 @@ class Course extends Controller implements ControllerInterface
             'coursemodifytime' => TIME,
             'coursesequence' => $this->request->coursesequence??0,
             'coursedescribe' => $this->request->coursedescribe??"",
+            'coursetext' => $this->request->coursetext??"",
             'coursepath' => $this->request->coursepath??"",
             'coursepasstime' => $this->request->coursepasstime??0,
         ];
@@ -87,6 +88,7 @@ class Course extends Controller implements ControllerInterface
             'coursemodifytime' => TIME,
             'coursesequence' => $this->request->coursesequence??null,
             'coursedescribe' => $this->request->coursedescribe??null,
+            'coursetext' => $this->request->coursetext??null,
             'coursepath' => $this->request->coursepath??null,
             'coursepasstime' => $this->request->coursepasstime??null,
         ];

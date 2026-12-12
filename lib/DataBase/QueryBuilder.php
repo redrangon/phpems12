@@ -142,28 +142,28 @@ class QueryBuilder
 
     // ===== JOIN =====
 
-    public function join(string $table, $first, string $operator = null, string $second = null): self
+    public function join(string $table,mixed $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'INNER', 'table' => $this->buildTableName($table), 'conditions' => $conditions];
         return $this;
     }
 
-    public function leftJoin(string $table, $first, string $operator = null, string $second = null): self
+    public function leftJoin(string $table, mixed $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'LEFT', 'table' => $this->buildTableName($table), 'conditions' => $conditions];
         return $this;
     }
 
-    public function rightJoin(string $table, $first, string $operator = null, string $second = null): self
+    public function rightJoin(string $table, mixed $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'RIGHT', 'table' => $this->buildTableName($table), 'conditions' => $conditions];
         return $this;
     }
 
-    protected function normalizeJoinConditions($first, ?string $operator, ?string $second): array
+    protected function normalizeJoinConditions(mixed $first, ?string $operator, ?string $second): array
     {
         if (is_array($first)) {
             $conditions = [];

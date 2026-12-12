@@ -37,6 +37,28 @@
 - 删除只移动到 `storage/plugin/trash/`，不做物理删除；
 - 扫描、启停、删除都会写 `storage/logs/plugin.log`。
 
+### 1.2 数据库安装状态
+
+插件可以带自己的表，建表脚本放在：
+
+```text
+app/<PluginKey>/Database/Migrations/*.sql
+```
+
+约束与流程：
+
+- 迁移文件命名 `YYYY_MM_DD_HHMMSS_<snake>.sql`，一个文件一条语句；
+- 表名必须写 `{{prefix}}demo_note` 这样的占位符，执行时替换为真实表前缀；
+- 插件迁移只能操作本插件前缀的表，即 `<表前缀><插件key>_`；
+- 插件在自己的 `ModuleConfig::$schemaTables` 里声明表名（不带前缀），用于启用前校验；
+- 安装 = 在服务器执行 `php cli/migrate.php migrate --scope=plugin:<key>`；
+- 启用前会检查：迁移文件是否全部执行、声明的表是否存在。未就绪时拒绝启用，并提示上面这条命令；
+- 插件列表的“状态”列会在启停状态旁显示 `待安装` / `安装中` / `安装失败` / `缺表`，详情抽屉里展示每条迁移的状态；
+- 页面只做只读展示，不提供“一键安装”，避免浏览器端执行 DDL；
+- 卸载插件不动数据表，避免误删业务数据；需要清表时人工处理。
+
+完整说明见 `doc/migration.md`。
+
 ## 2. 目录结构
 
 ```text
@@ -100,6 +122,7 @@ class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
     protected static int $priority = 80;
     protected static ?string $hookRegistrar = DemoHooks::class;
     protected static string $adminEntry = '';
+    protected static array $schemaTables = ['demo_note'];
 }
 ```
 
@@ -117,6 +140,7 @@ class ModuleConfig extends \PHPEMS\Lib\Plugin\Module\ModuleConfig
 | `hookRegistrar` | Hook 注册类名，必须提供静态 `register()` 方法 |
 | `version` | 可选版本号 |
 | `adminEntry` | 可选后台入口路由，例如 `demo/master`；留空时按 `Controller/Master/Index.php` 自动推导 |
+| `schemaTables` | 插件自有表名（不带前缀），启用前校验表是否存在，例如 `['demo_note']` |
 | `path` | 由 ModuleRegistry 自动填充，配置类不需要填写 |
 
 `ModuleConfig` 只保存静态元数据，不要在配置类里查数据库、读取 Request 或执行复杂逻辑。
@@ -475,4 +499,5 @@ storage/logs/error.log
 - 没有 `ModuleConfig` 的模块会自动按系统模块处理；
 - 原先 `PHPEMS\Plugins` 命名空间和 `TplProvider` 的 `plugins` 分支保留兼容，不再作为新扩展的入口；
 - 新模块统一放在 `app/<Module>`，插件建议使用 vendor 前缀命名，避免模块名和命名空间冲突；
+- 插件数据库结构通过迁移文件管理，不再提供整库 SQL 导入包；
 - 如果主程序升级会整体覆盖 `app` 目录，需要为插件模块配置部署排除或单独备份策略。

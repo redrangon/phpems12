@@ -14,7 +14,7 @@ use Throwable;
  */
 final class ModuleRegistry
 {
-    private const CACHE_KEY = 'plugin.module.discovery.v2';
+    private const CACHE_KEY = 'plugin.module.discovery.v3';
     private const CACHE_TTL = Cache::DEFAULT_TTL;
 
     private static ?array $modules = null;
@@ -109,7 +109,8 @@ final class ModuleRegistry
                 $module->hookRegistrar,
                 $module->version,
                 $module->path,
-                $module->adminEntry
+                $module->adminEntry,
+                $module->schemaTables
             );
         }
         return $out;
@@ -271,7 +272,8 @@ final class ModuleRegistry
                     $descriptor->hookRegistrar,
                     $descriptor->version,
                     $dir,
-                    $descriptor->adminEntry
+                    $descriptor->adminEntry,
+                    $descriptor->schemaTables
                 );
             }
 

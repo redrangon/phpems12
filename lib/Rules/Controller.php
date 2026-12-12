@@ -19,12 +19,12 @@ abstract class Controller
         return ['index' => 'Index'];
     }
 
-    static public function withFlows(): array
+    static public function withFlows($action = 'index'): array
     {
-        return self::$publicFlows;
+        return static::$publicFlows;
     }
 
-    static public function withOutFlows(): array
+    static public function withOutFlows($action = 'index'): array
     {
         return [];
     }

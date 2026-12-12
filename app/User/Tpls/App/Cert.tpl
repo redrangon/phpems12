@@ -12,6 +12,17 @@
             </div>
         </pe-card>
     </div>
+    <pe-modal id="certModal" title="证书预览" width="860px">
+        <div class="cert-view">
+            <div id="certViewLoading" class="cert-view-loading">正在生成证书…</div>
+            <img id="certViewImg" alt="证书图片" hidden />
+        </div>
+        <pe-alert id="certViewMeta" class="cert-view-meta"></pe-alert>
+        <div slot="footer" style="display:flex;gap:8px;justify-content:flex-end;">
+            <pe-button id="certDownloadBtn" type="primary">下载证书</pe-button>
+            <pe-button id="certViewCloseBtn">关闭</pe-button>
+        </div>
+    </pe-modal>
 {/block}
 <script type="module">
 {block name="appScript"}
@@ -20,8 +31,51 @@
         const listEl = document.getElementById('certList');
         const loadingEl = document.getElementById('certLoading');
         const pager = document.getElementById('certPager');
+        const certModal = document.getElementById('certModal');
+        const certViewImg = document.getElementById('certViewImg');
+        const certViewLoading = document.getElementById('certViewLoading');
+        const certViewMeta = document.getElementById('certViewMeta');
+        const certDownloadBtn = document.getElementById('certDownloadBtn');
+        const certViewCloseBtn = document.getElementById('certViewCloseBtn');
+        let currentCert = null;
         let page = 1;
         let limit = 9;
+
+        const certImageUrl = (cemId, download = false) =>
+            `index.php/cert/app/cert/image?cemId=${encodeURIComponent(cemId)}${download ? '&download=1' : ''}`;
+
+        const openCertView = (item) => {
+            if (!item?.cemid) {
+                Pe.utils.error('该证书暂不支持查看');
+                return;
+            }
+            currentCert = item;
+            certViewMeta.textContent = [
+                item.cetitle || '证书',
+                '编号：' + (item.cemsn || '—'),
+                '有效期至：' + (item.cemexpirytime || '—'),
+            ].join(' · ');
+            certViewImg.hidden = true;
+            certViewLoading.hidden = false;
+            certViewLoading.textContent = '正在生成证书…';
+            certViewImg.onload = () => {
+                certViewLoading.hidden = true;
+                certViewImg.hidden = false;
+            };
+            certViewImg.onerror = () => {
+                certViewImg.hidden = true;
+                certViewLoading.hidden = false;
+                certViewLoading.textContent = '证书图片生成失败，请稍后重试';
+            };
+            certViewImg.src = certImageUrl(item.cemid);
+            certModal.open = true;
+        };
+
+        const closeCertView = () => {
+            certModal.close();
+            certViewImg.removeAttribute('src');
+            currentCert = null;
+        };
 
         listEl.rend = (rows) => {
             if (!rows || !rows.length) {
@@ -29,7 +83,8 @@
             }
             return html`
                 ${rows.map((item) => html`
-                    <div class="cert-card">
+                    <div class="cert-card${item.cemid ? ' cert-card-clickable' : ''}"
+                         @click=${() => item.cemid && openCertView(item)}>
                         <div class="cert-thumb">
                             <pe-icon name="star" size="34" color="#d97706"></pe-icon>
                             ${item.cethumb
@@ -40,6 +95,7 @@
                             <h4 class="cert-title">${item.cetitle}</h4>
                             <p class="cert-meta">证书编号：${item.cemsn || '—'}</p>
                             <p class="cert-meta">有效期至：${item.cemexpirytime || '—'}</p>
+                            ${item.cemid ? html`<p class="cert-meta cert-view-hint">点击查看证书</p>` : ''}
                         </div>
                     </div>
                 `)}
@@ -72,6 +128,21 @@
                 await load(event.detail.current, event.detail.pageSize);
             } catch (e) {
             }
+        });
+
+        certViewCloseBtn.addEventListener('click', closeCertView);
+        certModal.addEventListener('pe-close', () => {
+            certViewImg.removeAttribute('src');
+            currentCert = null;
+        });
+        certDownloadBtn.addEventListener('click', () => {
+            if (!currentCert?.cemid) return;
+            const link = document.createElement('a');
+            link.href = certImageUrl(currentCert.cemid, true);
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         });
     });
 {/block}

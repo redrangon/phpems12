@@ -14,7 +14,9 @@
     <main class="phone-main home">
         {block name="appContent"}{/block}
     </main>
+    {if !$errorId}
     <pe-phone-tabbar id="phoneTabbar"></pe-phone-tabbar>
+    {/if}
 </div>
 <script type="module">
     const layOutInit = function () {

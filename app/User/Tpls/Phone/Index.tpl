@@ -308,17 +308,7 @@
                 });
                 const codeUrl = payResultValue(result);
                 if (!codeUrl) throw new Error('支付参数获取失败');
-                wechatResult.innerHTML = '';
-                const tip = document.createElement('p');
-                tip.textContent = '请使用微信扫码支付，或复制以下支付链接：';
-                const link = document.createElement('a');
-                link.href = codeUrl;
-                link.target = '_blank';
-                link.rel = 'noopener';
-                link.textContent = codeUrl;
-                wechatResult.appendChild(tip);
-                wechatResult.appendChild(link);
-                wechatResult.hidden = false;
+                window.location.href = codeUrl;
             } catch (error) {
                 Phone.fail(error);
             } finally {

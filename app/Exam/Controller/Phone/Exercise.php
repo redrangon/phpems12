@@ -22,17 +22,4 @@ class Exercise extends \PHPEMS\App\Exam\Controller\App\Exercise
         $result['data']['questionsJson'] = $questionsJson === false ? '[]' : $questionsJson;
         return $result;
     }
-
-    /**
-     * 手机端主观题使用「掌握 / 未掌握」判定：掌握为正确，未掌握为错误。
-     * 客观题仍沿用桌面控制器的选项判题逻辑。
-     */
-    public function Answer(): array
-    {
-        $result = parent::Answer();
-        if (!empty($result['essay']) && intval($this->request->mastery ?? 0) === 1) {
-            $result['correct'] = trim((string)($this->request->answer ?? '')) === '1';
-        }
-        return $result;
-    }
 }

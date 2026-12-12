@@ -27,6 +27,7 @@ class Course extends Model
         'coursemodifytime' => 0,
         'coursesequence' => 0,
         'coursedescribe' => "",
+        'coursetext' => "",
         'coursepath' => "",
         'coursepasstime' => 0,
     ];
@@ -50,6 +51,7 @@ class Course extends Model
         'coursemodifytime' => 'integer',
         'coursesequence' => 'integer',
         'coursedescribe' => 'string',
+        'coursetext' => 'string',
         'coursepath' => 'string',
         'coursepasstime' => 'integer',
     ];

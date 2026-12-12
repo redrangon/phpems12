@@ -136,13 +136,13 @@ Pe.dom.ready(async function(){
     const backSubjectBtn = document.getElementById('backSubjectBtn');
     const columns = [
         { key: 'cmid', title: '编号', width: '90px'},
-        { key: 'cmpassport', title: '通行证', width: '220px'},
-        { key: 'mname', title: '姓名', width: '120px'},
-        { key: 'cmstarttime', title: '开通时间', width: '130px'},
-        { key: 'cmendtime', title: '到期时间', width: '130px'},
+        { key: 'cmpassport', title: '通行证'},
+        { key: 'mname', title: '姓名', width: '150px'},
+        { key: 'cmstarttime', title: '开通时间', width: '150px'},
+        { key: 'cmendtime', title: '到期时间', width: '150px'},
         {
             title: '操作',
-            width: '260px',
+            width: '200px',
             render: (value,row) => {
                 const showEdit = () => {
                     editForm.reset();

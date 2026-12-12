@@ -4,6 +4,9 @@ namespace PHPEMS\App\Plugin\Service;
 
 use PHPEMS\App\Core\Service\Model\App;
 use PHPEMS\Lib\Cache\Cache;
+use PHPEMS\Lib\DataBase\DBProvider;
+use PHPEMS\Lib\Migration\MigrationFile;
+use PHPEMS\Lib\Migration\MigrationRepository;
 use PHPEMS\Lib\Plugin\Hook\Hook;
 use PHPEMS\Lib\Plugin\Module\ModuleDescriptor;
 use PHPEMS\Lib\Plugin\Module\ModuleRegistry;
@@ -20,6 +23,11 @@ use Throwable;
  */
 final class PluginManager
 {
+    /** 迁移记录缓存（scope/name => row），单次请求内复用。 */
+    private static ?array $migrationRows = null;
+    /** 表存在性缓存（表名 => bool）。 */
+    private static array $tableExists = [];
+
     public static function list(array $search = [], int $page = 1, int $limit = 20, int $userId = 0): array
     {
         $page = max(1, $page);
@@ -74,6 +82,7 @@ final class PluginManager
         $row['listeners'] = self::listenersFor($module->key);
         $row['dependencies'] = self::dependencyRows($module);
         $row['dependents'] = self::dependentRows($module->key);
+        $row['migrations'] = $module->isPlugin() ? self::installInfo($module)['migrations'] : [];
         $row['statusRow'] = $statusRows[$module->key] ?? null;
 
         return $row;
@@ -113,6 +122,15 @@ final class PluginManager
             if (!$dependency['enabled']) {
                 error(['error' => '依赖未启用：' . $dependency['name'] . '（' . $dependency['key'] . '）', 'code' => 400]);
             }
+        }
+
+        $install = self::installInfo($module);
+        if (in_array($install['state'], ['pending', 'running', 'failed', 'missing'], true)) {
+            error([
+                'error' => '插件数据库未就绪（' . $install['stateText'] . '），请先在服务器执行：'
+                    . 'php cli/migrate.php migrate --scope=plugin:' . $module->key,
+                'code' => 400,
+            ]);
         }
 
         self::setStatus($module, 1, $userId);
@@ -286,6 +304,165 @@ final class PluginManager
     }
 
     /**
+     * 插件数据库安装状态：迁移文件是否全部执行、声明的表是否都存在。
+     *
+     * @return array<string, mixed>
+     */
+    public static function installInfo(ModuleDescriptor $module): array
+    {
+        $scope = 'plugin:' . $module->key;
+        $files = [];
+        if ($module->isPlugin()) {
+            $dir = rtrim($module->path, '/\\') . '/Database/Migrations';
+            foreach (glob($dir . '/*.sql') ?: [] as $path) {
+                $file = MigrationFile::fromPath($path, $scope);
+                if ($file !== null) {
+                    $files[] = $file;
+                }
+            }
+        }
+        sort($files);
+
+        $rows = self::migrationRows();
+        $migrations = [];
+        $pending = 0;
+        $failed = 0;
+        $running = 0;
+
+        foreach ($files as $file) {
+            $row = $rows[$scope . '/' . $file->name] ?? null;
+            $status = $row === null ? 0 : (int)$row['migrationstatus'];
+            $drift = $status === 2 && (string)$row['migrationchecksum'] !== $file->checksum;
+            if ($status !== 2) {
+                $pending++;
+            }
+            if ($status === 3) {
+                $failed++;
+            }
+            if ($status === 1) {
+                $running++;
+            }
+            $migrations[] = [
+                'name' => $file->name,
+                'status' => $status,
+                'statusText' => self::migrationStatusText($status),
+                'appliedAt' => $row === null ? 0 : (int)$row['migrationendtime'],
+                'drift' => $drift,
+            ];
+        }
+
+        $missing = [];
+        foreach ($module->schemaTables as $table) {
+            $table = trim((string)$table);
+            if ($table === '' || !preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+                continue;
+            }
+            if (!self::tableExists(self::tablePrefix() . $table)) {
+                $missing[] = $table;
+            }
+        }
+
+        if ($failed > 0) {
+            $state = 'failed';
+            $stateText = '安装失败';
+        } elseif ($running > 0) {
+            $state = 'running';
+            $stateText = '安装中';
+        } elseif ($pending > 0) {
+            $state = 'pending';
+            $stateText = '待安装';
+        } elseif ($missing !== []) {
+            $state = 'missing';
+            $stateText = '缺表';
+        } elseif ($files === [] && $module->schemaTables === []) {
+            $state = 'none';
+            $stateText = '无数据库';
+        } else {
+            $state = 'ready';
+            $stateText = '已就绪';
+        }
+
+        return [
+            'state' => $state,
+            'stateText' => $stateText,
+            'total' => count($files),
+            'pending' => $pending,
+            'failed' => $failed,
+            'running' => $running,
+            'missing' => $missing,
+            'migrations' => $migrations,
+        ];
+    }
+
+    private static function migrationStatusText(int $status): string
+    {
+        return match ($status) {
+            0 => '待执行',
+            1 => '执行中',
+            2 => '已完成',
+            3 => '失败',
+            default => '未知',
+        };
+    }
+
+    /**
+     * 迁移记录按 scope/name 建索引；记录表不存在时返回空，不影响插件列表。
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function migrationRows(): array
+    {
+        if (self::$migrationRows !== null) {
+            return self::$migrationRows;
+        }
+
+        try {
+            $repository = new MigrationRepository(DBProvider::Create());
+            if (!$repository->tableExists()) {
+                return self::$migrationRows = [];
+            }
+            $rows = $repository->all();
+        } catch (Throwable $e) {
+            self::log('migration.read', ['error' => $e->getMessage()], 0);
+            return self::$migrationRows = [];
+        }
+
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(string)$row['migrationscope'] . '/' . $row['migrationname']] = $row;
+        }
+
+        return self::$migrationRows = $map;
+    }
+
+    private static function tablePrefix(): string
+    {
+        $prefix = (string)DBProvider::Create()->getConfig('tablePrefix');
+
+        return preg_replace('/[^A-Za-z0-9_]/', '', $prefix) ?: '';
+    }
+
+    private static function tableExists(string $table): bool
+    {
+        if (isset(self::$tableExists[$table])) {
+            return self::$tableExists[$table];
+        }
+
+        try {
+            $row = DBProvider::Create()->fetch(
+                'SELECT 1 AS ok FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1',
+                [$table]
+            );
+            $exists = $row !== false && $row !== null;
+        } catch (Throwable $e) {
+            self::log('migration.table', ['table' => $table, 'error' => $e->getMessage()], 0);
+            $exists = false;
+        }
+
+        return self::$tableExists[$table] = $exists;
+    }
+
+    /**
      * @return array<string, array<string, mixed>>
      */
     private static function statusRows(): array
@@ -324,6 +501,9 @@ final class PluginManager
         $dependents = self::dependentRows($module->key);
         $adminEntry = $isSystem ? '' : self::adminEntry($module);
         $adminUrl = $adminEntry === '' ? '' : 'index.php/' . $adminEntry;
+        $install = $isSystem
+            ? ['state' => 'system', 'stateText' => '', 'total' => 0, 'pending' => 0, 'failed' => 0, 'missing' => []]
+            : self::installInfo($module);
 
         return [
             'key' => $module->key,
@@ -352,6 +532,12 @@ final class PluginManager
             'canToggle' => !$isSystem,
             'canDelete' => !$isSystem && !$enabled,
             'canManage' => !$isSystem && $adminUrl !== '' && ModuleRegistry::isRunnable($module->key),
+            'installState' => $install['state'],
+            'installStateText' => $install['stateText'],
+            'migrationTotal' => $install['total'],
+            'migrationPending' => $install['pending'],
+            'migrationFailed' => $install['failed'],
+            'missingTables' => $install['missing'],
             'statusRow' => $statusRow,
         ];
     }

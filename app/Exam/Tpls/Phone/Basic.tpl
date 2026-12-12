@@ -44,35 +44,12 @@
 
         <pe-card thin>
             {if $my.opened}
-                <h2 class="action-title">考试资格<span class="status-badge"><pe-icon name="check" size="14"></pe-icon>已开通</span></h2>
-                <p class="opened-tip">有效期至 {$my.endtimeDate}，请选择要进行的考试功能。</p>
+                <h2 class="action-title">进入考场<span class="status-badge"><pe-icon name="check" size="14"></pe-icon>已开通</span></h2>
+                <p class="opened-tip">有效期至 {$my.endtimeDate}，点击下方按钮进入当前考场。</p>
                 <div class="entry-grid" id="entryGrid" data-basic-id="{$basic.basicid}">
-                    {if $basic.model == 2}
-                        <button class="entry-btn main" type="button" data-target="index.php/exam/phone/exam">
-                            <pe-icon name="play" size="18"></pe-icon>
-                            <span>正式考试</span>
-                        </button>
-                    {else}
-                        <button class="entry-btn main" type="button" data-target="index.php/exam/phone/exercise/page">
-                            <pe-icon name="edit" size="18"></pe-icon>
-                            <span>练习中心</span>
-                        </button>
-                        <button class="entry-btn" type="button" data-target="index.php/exam/phone/mock">
-                            <pe-icon name="play" size="18"></pe-icon>
-                            <span>模拟考试</span>
-                        </button>
-                        <button class="entry-btn" type="button" data-target="index.php/exam/phone/wrong">
-                            <pe-icon name="bookmark" size="18"></pe-icon>
-                            <span>错题练习</span>
-                        </button>
-                        <button class="entry-btn" type="button" data-target="index.php/exam/phone/question">
-                            <pe-icon name="grid" size="18"></pe-icon>
-                            <span>全部试题</span>
-                        </button>
-                    {/if}
-                    <button class="entry-btn" type="button" data-target="index.php/exam/phone/history">
-                        <pe-icon name="time" size="18"></pe-icon>
-                        <span>考试记录</span>
+                    <button class="entry-btn main" type="button" data-target="index.php/exam/phone/basic/page">
+                        <pe-icon name="play" size="18"></pe-icon>
+                        <span>进入考场</span>
                     </button>
                 </div>
             {elseif $user}

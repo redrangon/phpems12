@@ -475,11 +475,64 @@
             });
         }
 
-        // 离开页面前提醒，避免误关导致未保存的作答丢失
-        window.addEventListener('beforeunload', (event) => {
-            if (finished) return;
+        // 离开页面前确认：后退使用项目确认组件；刷新/关闭仍由浏览器原生提醒兜底
+        let leaveAllowed = false;
+        let leaveConfirming = false;
+        let leaveGuardReady = false;
+        const initialHistoryLength = window.history.length;
+
+        const onBeforeUnload = (event) => {
+            if (finished || leaveAllowed) return;
             event.preventDefault();
             event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+
+        const pushLeaveGuard = () => {
+            if (finished || leaveAllowed) return;
+            try {
+                window.history.pushState({ paperLeaveGuard: true }, '', window.location.href);
+                leaveGuardReady = true;
+            } catch (error) {
+                // 浏览器不允许改写历史时，继续依赖原生 beforeunload
+            }
+        };
+
+        const leavePage = (fallback) => {
+            leaveAllowed = true;
+            window.removeEventListener('beforeunload', onBeforeUnload);
+            if (leaveGuardReady && initialHistoryLength > 1) {
+                window.history.go(-2);
+                return;
+            }
+            window.location.href = fallback;
+        };
+
+        const confirmLeave = async (fallback) => {
+            if (finished || leaveAllowed) return true;
+            if (leaveConfirming) return false;
+            leaveConfirming = true;
+            const ok = await Pe.utils.confirm({
+                title: '离开答题页？',
+                content: '当前试卷尚未交卷，离开后未保存的作答可能丢失。确定要离开吗？',
+                okText: '离开',
+                cancelText: '继续答题',
+                okType: 'danger',
+                maskClosable: false,
+            });
+            leaveConfirming = false;
+            if (!ok || finished) return false;
+            leavePage(fallback);
+            return true;
+        };
+
+        pushLeaveGuard();
+
+        window.addEventListener('popstate', () => {
+            if (finished || leaveAllowed) return;
+            // 退回守卫记录后立刻补回，保证取消后下一次后退仍会被拦截
+            pushLeaveGuard();
+            confirmLeave('index.php/exam/app');
         });
 
         if (expiredAtStart) {

@@ -21,18 +21,6 @@ class Category extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     /**
      * 分类祖先链：从顶级分类到当前分类，供面包屑使用
      */

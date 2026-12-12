@@ -1,0 +1,54 @@
+/* 课后练习讨论（后台审核） */
+
+.ed-admin-desc {
+    margin: 0 0 14px;
+    color: var(--pe-text-secondary, #6b7280);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ed-admin-pending {
+    color: #b45309;
+}
+
+.ed-admin-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.ed-admin-bulk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--pe-border, #e5e7eb);
+    border-radius: 8px;
+    background: var(--pe-bg-secondary, #f8fafc);
+}
+
+.ed-bulk-count {
+    margin-right: auto;
+    color: var(--pe-text-secondary, #6b7280);
+    font-size: 13px;
+}
+
+.ed-bulk-count strong {
+    color: var(--pe-text, #111827);
+}
+
+.ed-admin-pager {
+    padding: 10px 0 0;
+}
+
+.ed-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+}

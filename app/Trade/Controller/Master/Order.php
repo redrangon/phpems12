@@ -2,8 +2,8 @@
 
 namespace PHPEMS\App\Trade\Controller\Master;
 
+use PHPEMS\App\Trade\Service\TradeService;
 use PHPEMS\App\Trade\Service\Model\TradeOrder;
-use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
 
@@ -28,10 +28,10 @@ class Order extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Tpl']
-        ];
-        return $flows[$action]??self::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Tpl']);
+        }
+        return static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
@@ -43,21 +43,24 @@ class Order extends Controller implements ControllerInterface
     }
 
 
-    public function Pay():array
+    public function Pay(): array
     {
-        $ids = $this->request->ids??null;
+        $ids = $this->request->ids ?? null;
         if (empty($ids)) {
             error(['error' => '未选择要支付的记录']);
         }
+        $done = 0;
         foreach ($ids as $id) {
-            $order = TradeOrder::findByOrderSn($id);
-            if ($order->orderSn && $order->orderStatus == 1) {
-                $order->orderPayType = 'offLine';
-                $order->orderStatus = 2;
-                $order->save();
+            $order = TradeOrder::findByOrderSn((string)$id);
+            if (!$order->orderSn || (int)$order->orderStatus !== 1) {
+                continue;
             }
+            if (!TradeService::finishOrder((string)$order->orderSn, 'offLine')) {
+                error(['error' => '订单 ' . $order->orderSn . ' 履约失败']);
+            }
+            $done++;
         }
-        return ['msg' => '设置成功'];
+        return ['msg' => '设置成功，共处理 ' . $done . ' 笔订单'];
     }
 
     public function Cancel():array
@@ -83,7 +86,7 @@ class Order extends Controller implements ControllerInterface
     {
         $ids = $this->request->ids??null;
         if (empty($ids)) {
-            error(['error' => '未选择要取消的记录']);
+            error(['error' => '未选择要删除的记录']);
         }
         foreach ($ids as $id) {
             $order = TradeOrder::findByOrderSn($id);
@@ -91,7 +94,7 @@ class Order extends Controller implements ControllerInterface
                 $order->delete();
             }
         }
-        return ['msg' => '取消成功'];
+        return ['msg' => '删除成功'];
     }
 
     /**
@@ -120,11 +123,6 @@ class Order extends Controller implements ControllerInterface
             // 支付方式筛选
             if ($search['orderpaytype'] ?? false) {
                 $query->where('orderpaytype', $search['orderpaytype']);
-            }
-
-            // 应用来源筛选
-            if ($search['orderapp'] ?? false) {
-                $query->where('orderapp', $search['orderapp']);
             }
 
             if ($search['ordersn'] ?? false) {
@@ -165,10 +163,10 @@ class Order extends Controller implements ControllerInterface
      */
     public function Item(): array
     {
-        $ordersn = $this->request->ordersn;
-        if ($ordersn) {
-            $order = TradeOrder::find($ordersn);
-            if (!$order || !$order->ordersn) {
+        $ordersn = (string)($this->request->ordersn ?? '');
+        if ($ordersn !== '') {
+            $order = TradeOrder::findByOrderSn($ordersn);
+            if (!$order->orderSn) {
                 error(['error' => '记录不存在']);
             }
             return $order->getRaw();

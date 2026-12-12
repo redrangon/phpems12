@@ -18,7 +18,7 @@
                         <pe-alert type="warning" title="请先选择知识点">请回到练习中心，从知识点列表里点「练习」进入本页。</pe-alert>
                     </pe-card>
                 {else}
-                    <div class="exercise-paper" id="paperRoot" data-pointid="{$point.pointid}" data-start="{$start}" data-total="{$total}" data-progress="{$progress}">
+                    <div class="exercise-paper" id="paperRoot" data-basicid="{$basicId}" data-pointid="{$point.pointid}" data-start="{$start}" data-total="{$total}" data-progress="{$progress}">
                         <div class="paper-header">
                             <div>
                                 <div class="paper-title">{$point.point}</div>
@@ -61,6 +61,8 @@
                             <div class="question-area{if $question.index != $start} hidden{/if}" data-index="{$question.index}" data-qid="{$question.id}"
                                  data-type="{$question.type}" data-type-name="{$question.typeName}"
                                  data-answer="{$question.answerLetters}" data-choice="{if $question.choice}1{else}0{/if}"
+                                 data-mode="{$question.answerMode}" data-exact="{if $question.exact}1{else}0{/if}"
+                                 data-mastery="{if $question.mastery}1{else}0{/if}"
                                  data-multi="{if $question.multi}1{else}0{/if}" data-essay="{if $question.essay}1{else}0{/if}"
                                  data-attempts="{$question.attempts}"
                                  data-last-answer="{$question.lastAnswer|escape}"
@@ -96,7 +98,7 @@
                                     <span class="text-body">{$question.content}</span>
                                 </div>
 
-                                {if $question.choice}
+                                {if $question.answerMode == 'choice'}
                                     <ul class="options-list">
                                         {foreach $question.options as $option}
                                             <li class="option-item" data-value="{$option.value}">
@@ -110,20 +112,40 @@
                                             <button type="button" class="show-answer-btn" data-action="confirm">确认作答</button>
                                         {/if}
                                     </div>
-                                {else}
+                                {elseif $question.answerMode == 'exact'}
                                     <div class="fill-box">
-                                        <input type="text" class="fill-input" placeholder="请输入你的答案" />
-                                        <button type="button" class="show-answer-btn" data-action="confirm">提交作答</button>
+                                        <input type="text" class="fill-input" placeholder="请输入与标准答案完全一致的答案"
+                                               autocomplete="off">
+                                        <button type="button" class="show-answer-btn" data-action="confirm">提交答案</button>
                                     </div>
+                                {else}
+                                    <ul class="options-list mastery-options">
+                                        {foreach $question.options as $option}
+                                            <li class="option-item" data-value="{$option.value}">
+                                                <span class="option-letter">{$option.value}</span>
+                                                <span class="option-text">{$option.text}</span>
+                                            </li>
+                                        {/foreach}
+                                    </ul>
                                 {/if}
 
                                 <div class="answer-section">
                                     <div class="answer-label">答案与解析</div>
                                     <div class="answer-content">
-                                        <p>正确答案：<span class="correct-answer">{$question.answer}</span></p>
-                                        {if $question.explain}<p><strong>解析：</strong>{$question.explain}</p>{/if}
-                                        {if $question.essay}<p class="answer-tip">本题为填空/问答题，按参考答案自行核对。</p>{/if}
+                                        {if $question.answerMode != 'mastery'}
+                                            <p>正确答案：<span class="correct-answer">{$question.answer}</span></p>
+                                        {/if}
+                                        {if $question.explain && $question.answerMode != 'mastery'}<p><strong>解析：</strong>{$question.explain}</p>{/if}
+                                        {if $question.answerMode == 'mastery'}<p class="answer-tip">本题为主观题，请选择掌握情况；选择「掌握」记为答对，选择「未掌握」记为答错。</p>{/if}
                                     </div>
+                                    <div class="plugin-slot discuss-slot"
+                                         data-plugin-slot="exercise.answer.after"
+                                         data-basic-id="{$basicId}"
+                                         data-point-id="{$point.pointid}"
+                                         data-question-id="{$question.id}"
+                                         data-attempts="{$question.attempts}"
+                                         data-api-base="index.php/discuss/app/discuss"
+                                         data-max-length="500"></div>
                                 </div>
                             </div>
                         {/foreach}
@@ -214,15 +236,20 @@
             feedbackType.options = feedbackTypes.map((value) => ({label: value, value}));
         }
         const pointId = Number(root.dataset.pointid) || 0;
+        const basicId = Number(root.dataset.basicid) || 0;
         const total = areas.length;
         // 每题状态：服务端带回的答题记录优先，保证刷新后恢复选项、对错和填空内容
         const state = areas.map((area) => {
             const attempts = Number(area.dataset.attempts) || 0;
             const last = area.dataset.lastCorrect || 'n';
-            const correct = last === '1' ? true : (last === '0' ? false : null);
             const raw = area.dataset.lastAnswer || '';
-            const chosen = raw === '' ? [] : (area.dataset.choice === '1' ? raw.split('') : [raw]);
-            return { judged: attempts > 0, correct, chosen, flagged: false, attempts };
+            const mode = area.dataset.mode || 'choice';
+            const mastery = mode === 'mastery';
+            const exact = mode === 'exact';
+            const choice = mode === 'choice';
+            const chosen = raw === '' ? [] : (choice ? raw.split('') : [raw]);
+            const correct = last === '1' ? true : (last === '0' ? false : null);
+            return { judged: attempts > 0, correct, chosen, flagged: false, attempts, mode, mastery, exact, choice };
         });
         let current = Math.min(Math.max(Number(root.dataset.start) || 0, 0), Math.max(total - 1, 0));
 
@@ -258,6 +285,12 @@
                 option.classList.remove('selected', 'correct', 'wrong');
                 if (qState.chosen.includes(value)) option.classList.add('selected');
                 if (!qState.judged) return;
+                if (qState.mastery) {
+                    if (value === qState.chosen[0]) {
+                        option.classList.add(qState.correct === true ? 'correct' : 'wrong');
+                    }
+                    return;
+                }
                 if (answerLetters.includes(value)) option.classList.add('correct');
                 else if (qState.chosen.includes(value)) option.classList.add('wrong');
             });
@@ -266,7 +299,18 @@
                 status.className = 'answer-status';
                 status.textContent = '';
                 if (qState.judged) {
-                    if (qState.correct === true) {
+                    if (qState.mastery) {
+                        if (qState.correct === true) {
+                            status.classList.add('is-right');
+                            status.textContent = '已掌握';
+                        } else if (qState.correct === false) {
+                            status.classList.add('is-wrong');
+                            status.textContent = '未掌握';
+                        } else {
+                            status.classList.add('is-info');
+                            status.textContent = '已作答';
+                        }
+                    } else if (qState.correct === true) {
                         status.classList.add('is-right');
                         status.textContent = '已答对';
                     } else if (qState.correct === false) {
@@ -281,7 +325,7 @@
             const fill = area.querySelector('.fill-input');
             if (fill) {
                 fill.disabled = qState.judged;
-                if (qState.judged) fill.value = qState.chosen[0] || '';
+                if (qState.chosen[0] !== undefined) fill.value = qState.chosen[0];
             }
             const confirmBtn = area.querySelector('[data-action="confirm"]');
             if (confirmBtn) confirmBtn.disabled = qState.judged;
@@ -313,14 +357,23 @@
                 return;
             }
             qState.judged = true;
-            qState.correct = resp.correct;
+            qState.correct = resp.correct === true ? true : (resp.correct === false ? false : null);
             qState.attempts = Number(resp.attempts) || 1;
+            area.dataset.attempts = String(qState.attempts);
             root.dataset.progress = String(resp.number ?? total);
             renderStats(resp.stats);
             paintOptions(area, index);
+            document.dispatchEvent(new CustomEvent('exercise:answer-submitted', {
+                detail: {
+                    basicId,
+                    pointId,
+                    questionId: Number(area.dataset.qid),
+                    attempts: qState.attempts
+                }
+            }));
             // 判完先只标对错，解析仍靠「显示答案」展开
-            if (resp.correct === false) {
-                Pe.utils.error('答错了，可以点「显示答案」看看解析');
+            if (qState.correct === false) {
+                Pe.utils.error(qState.mastery ? '已标记为未掌握，已加入复习' : '答错了，可以点「显示答案」看看解析');
             }
             show(current);
         };
@@ -349,6 +402,15 @@
 
             const confirmBtn = area.querySelector('[data-action="confirm"]');
             if (confirmBtn) {
+                const fill = area.querySelector('.fill-input');
+                if (fill) {
+                    fill.addEventListener('input', () => {
+                        const qState = state[index];
+                        if (qState.judged) return;
+                        const value = fill.value.trim();
+                        qState.chosen = value === '' ? [] : [value];
+                    });
+                }
                 confirmBtn.addEventListener('click', async () => {
                     const qState = state[index];
                     const fill = area.querySelector('.fill-input');

@@ -660,7 +660,69 @@ pe-card.item-card:focus-visible {
 
 /* 证书封面沿用大图卡片样式，占位底色使用证书的暖色 */
 .user-feature-list .cert-feature-card {
-    cursor: default;
+    cursor: pointer;
+}
+
+.user-feature-list .cert-feature-card .cert-view-tip {
+    margin-left: auto;
+    font-size: 12px;
+    color: #b45309;
+}
+
+.cert-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    flex-direction: column;
+    background: rgba(0, 0, 0, .94);
+}
+
+.cert-viewer.open {
+    display: flex;
+}
+
+.cert-viewer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 15px;
+}
+
+.cert-viewer-head button {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    padding: 6px 8px;
+}
+
+.cert-viewer-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    overflow: auto;
+}
+
+.cert-viewer-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.cert-viewer-loading {
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+.cert-viewer-foot {
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    text-align: center;
 }
 
 .user-feature-list .cert-feature-card .feature-media {

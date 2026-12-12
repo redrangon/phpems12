@@ -28,10 +28,10 @@ class Subject extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Tpl']
-        ];
-        return $flows[$action]??static::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Tpl']);
+        }
+        return static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array

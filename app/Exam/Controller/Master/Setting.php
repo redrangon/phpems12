@@ -22,18 +22,6 @@ class Setting extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     public function getConfig():array
     {
         $app = App::getAppByCode('exam');

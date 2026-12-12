@@ -98,6 +98,19 @@
 .tree-btn { font-size: 13px; padding: 6px 16px; border: 1px solid #0f766e; border-radius: 6px; background: #0f766e; color: #fff; cursor: pointer; flex-shrink: 0; transition: all 0.15s; }
 .tree-btn:hover { background: #134e4a; border-color: #134e4a; }
 .tree-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.tree-clear-btn {
+    padding: 5px 10px;
+    border-color: #e5e7eb;
+    background: #fff;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 400;
+}
+.tree-clear-btn:hover {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+}
 .tree-children { overflow: hidden; }
 .tree-children.collapsed { display: none; }
 
@@ -553,6 +566,7 @@ body.paper-body-page { margin: 0; padding: 0; background: #f3f4f6; }
 .wrong-answer-label { width: 64px; flex-shrink: 0; color: #9ca3af; font-size: 12px; }
 .wrong-answer-value { font-weight: 600; }
 .wrong-answer-row .wrong-user-answer { color: #dc2626; }
+.wrong-answer-tip { padding: 8px 10px; border-radius: 8px; background: #f8fafc; color: #4b5563; font-size: 13px; line-height: 1.7; }
 .wrong-explain { margin-top: 4px; padding: 10px 12px; border-radius: 8px; background: #f8fafc; color: #4b5563; font-size: 13px; line-height: 1.7; }
 .wrong-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f3f4f6; }
 .wrong-foot > span { color: #9ca3af; font-size: 12px; }
@@ -620,4 +634,61 @@ body.paper-body-page { margin: 0; padding: 0; background: #f3f4f6; }
 
 @media (max-width: 640px) {
     .formal-start-btn { width: 100%; min-width: 0; }
+}
+
+/* ===== 强化训练（今日复习 / 复习记录） ===== */
+.drill-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 18px 20px; margin-bottom: 16px; background: #f0fdf4; border: 1px solid #d1fae5; border-radius: 10px; }
+.drill-summary-item { display: flex; flex-direction: column; min-width: 72px; }
+.drill-summary-value { font-size: 24px; font-weight: 800; color: #0f766e; line-height: 1.1; }
+.drill-summary-value.mastered { color: #059669; }
+.drill-summary-label { margin-top: 4px; font-size: 12px; color: #6b7280; }
+.drill-summary-tip { flex: 1 1 280px; min-width: 0; font-size: 12px; color: #6b7280; line-height: 1.8; }
+.drill-tabs { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid #e5e7eb; }
+.drill-tab { padding: 9px 16px 11px; color: #6b7280; font-size: 14px; text-decoration: none; border-bottom: 2px solid transparent; }
+.drill-tab:hover { color: #0f766e; }
+.drill-tab.active { color: #0f766e; font-weight: 700; border-bottom-color: #0f766e; }
+.drill-paper { background: transparent; padding: 0; box-shadow: none; }
+.drill-paper .paper-header { align-items: flex-start; }
+.drill-question-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 14px; color: #9ca3af; font-size: 12px; line-height: 1.6; }
+.drill-point { color: #7c3aed; font-size: 12px; }
+.drill-unsupported { padding: 12px 14px; color: #9ca3af; background: #f9fafb; border-radius: 8px; font-size: 13px; }
+.flag-btn.favored { background: #fef3c7; }
+.drill-next { color: #6b7280; font-size: 12px; }
+.drill-empty { padding: 52px 20px; text-align: center; color: #6b7280; }
+.drill-empty p { margin: 0; font-size: 15px; }
+.drill-empty-tip { margin-top: 8px; color: #9ca3af; font-size: 13px; }
+.drill-log-list { display: flex; flex-direction: column; gap: 12px; }
+.drill-log { padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+.drill-log-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.drill-log-result { padding: 3px 9px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.drill-log-result.right { background: #d1fae5; color: #047857; }
+.drill-log-result.wrong { background: #fee2e2; color: #b91c1c; }
+.drill-log-point { color: #7c3aed; font-size: 12px; }
+.drill-log-time { margin-left: auto; color: #9ca3af; font-size: 12px; }
+.drill-log-question { margin-top: 9px; color: #1f2937; font-size: 14px; line-height: 1.7; }
+.drill-log-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 9px; color: #6b7280; font-size: 12px; }
+.drill-log-total { margin-top: 16px; color: #9ca3af; font-size: 12px; text-align: right; }
+
+/* ===== 练习记录清空入口 ===== */
+.practice-clear-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 18px;justify-content: end; }
+.practice-clear-btn { padding: 8px 16px; border: 1px solid #fecaca; border-radius: 7px; background: #fff; color: #b91c1c; font-size: 13px; font-weight: 600; cursor: pointer; }
+.practice-clear-btn:hover { background: #fef2f2; border-color: #fca5a5; }
+.practice-clear-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.practice-clear-row span { color: #9ca3af; font-size: 12px; line-height: 1.7; }
+
+/* 错题本导出 Word */
+.wrong-summary { grid-template-columns: 120px 120px minmax(240px, 1fr) auto; }
+.wrong-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.wrong-export, .wrong-print { align-self: center; padding: 9px 16px; border: 1px solid #0f766e; border-radius: 7px; color: #0f766e; background: #fff; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.wrong-export:hover, .wrong-print:hover { background: #0f766e; color: #fff; }
+@media (max-width: 900px) {
+    .wrong-summary { grid-template-columns: 1fr 1fr; }
+    .wrong-actions { grid-column: 1 / -1; justify-content: center; }
+    .wrong-export, .wrong-print { flex: 1 1 auto; text-align: center; }
+}
+@media print {
+    .wrong-actions, .wrong-tabs, .wrong-foot .wrong-redo, pe-pagination,
+    .exam-layout > aside, .exam-menu { display: none !important; }
+    .page-main { padding: 0; }
+    .wrong-card { break-inside: avoid; page-break-inside: avoid; border: 0; padding: 12px 0; }
 }

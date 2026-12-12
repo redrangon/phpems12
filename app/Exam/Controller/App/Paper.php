@@ -16,23 +16,13 @@ use PHPEMS\Lib\Rules\ControllerInterface;
  */
 class Paper extends Controller implements ControllerInterface
 {
-    static protected array $publicFlows = ['Auth', 'Tpl'];
+    static protected array $publicFlows = ['Auth@user', 'Tpl'];
 
     static public function getRoutes():array
     {
         return [
             'index' => 'Index'
         ];
-    }
-
-    static public function withFlows($action = 'index'):array
-    {
-        return static::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        return [];
     }
 
     /**
@@ -100,6 +90,7 @@ class Paper extends Controller implements ControllerInterface
                 'userName' => $userName = (string)($user?->username ?? ''),
                 'userInitial' => $userName === '' ? '考' : mb_substr($userName, 0, 1),
                 'passport' => (string)($user?->userpassport ?? ''),
+                'basicId' => intval($basic->basicid ?? 0),
                 'basic' => [
                     'basicid' => intval($basic->basicid ?? 0),
                     'basic' => (string)($basic->basic ?? ''),

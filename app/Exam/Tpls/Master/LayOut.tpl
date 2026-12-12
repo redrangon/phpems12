@@ -125,6 +125,12 @@
                 href:'index.php/exam/master/paper'
             },
             {
+                index: 'stats',
+                label: '统计中心',
+                icon: 'category',
+                href:'index.php/exam/master/stats'
+            },
+            {
                 index: 'setting',
                 label: '模块设置',
                 icon: 'settings',

@@ -99,10 +99,12 @@ boot.php
 
 1. 开发者把插件目录放到 `app/<PluginKey>`；
 2. 插件必须包含 `Service/ModuleConfig.php`，且 `type !== 'system'`；
-3. 后台点“扫描插件”；
-4. 页面出现新插件，状态为“停用”；
-5. 管理员确认后点“启用”，写入 `system_app.appstatus=1`；
-6. 下一个请求开始加载其 Hook，路由可访问。
+3. 插件建表脚本放 `app/<PluginKey>/Database/Migrations/`，并在 `ModuleConfig::$schemaTables` 声明表名；
+4. 后台点“扫描插件”；
+5. 在服务器执行 `php cli/migrate.php migrate --scope=plugin:<key>`；
+6. 页面出现新插件，状态为“停用”，数据库状态为“已就绪”或“待安装”；
+7. 管理员确认后点“启用”，写入 `system_app.appstatus=1`；
+8. 下一个请求开始加载其 Hook，路由可访问。
 
 扫描只读取 `ModuleConfig` 元数据，不执行插件业务方法。插件代码仍属于可信代码，后台不提供在线编辑。
 
@@ -133,7 +135,25 @@ boot.php
 - 只接受合法 key，不接受请求传入的任意路径；
 - 移动失败则回滚数据库操作，不留下“记录已删、文件还在”的半完成状态。
 
-### 2.6 Hook / Filter 清单
+### 2.6 数据库安装与迁移
+
+结论：插件安装采用“迁移文件 + CLI 执行”，不做手工整库导入，也不做后台一键执行。
+
+规则：
+
+- 核心表先 `php cli/migrate.php baseline` 标记一次基线，不补历史迁移文件；
+- 之后的表结构变更一律新增迁移文件，一个文件一条语句；
+- 表名必须写 `{{prefix}}` 占位符，插件迁移只能操作 `<前缀><key>_` 前缀的表；
+- 记录表 `x2_system_migration` 保存 scope、批次、checksum、状态和日志；
+- 已执行文件被修改视为漂移，默认拒绝，`--force` 才同步 checksum；
+- 执行失败不回滚 DDL，修复后 `--retry` 续跑；
+- 插件启用前校验“迁移全部完成 + 声明表存在”，未就绪直接拒绝并提示命令；
+- 后台只读展示 `待安装 / 安装中 / 安装失败 / 缺表`，不提供执行按钮；
+- 卸载插件不动数据表。
+
+完整说明见 `doc/migration.md`。
+
+### 2.7 Hook / Filter 清单
 
 清单分两部分：
 
@@ -158,6 +178,7 @@ app/Demo/
   Service/ModuleConfig.php
   Service/DemoHooks.php
   Controller/Master/Index.php
+  Database/Migrations/2026_12_08_103000_create_demo_note.sql
   Tpls/Master/LayOut.tpl
   Tpls/Master/Index.tpl
 ```
@@ -171,6 +192,7 @@ app/Demo/
 - `version = '1.0.0'`
 - `priority = 80`
 - `hookRegistrar = DemoHooks::class`
+- `schemaTables = ['demo_note']`
 
 `DemoHooks`：
 
@@ -198,6 +220,7 @@ app/Demo/
 | T8 | Demo 插件 | `app/Demo` 全套骨架 | T1-T3 | 扫描可见、默认停用、启用后页面可访问 |
 | T9 | 文档更新 | `doc/plugin.md`、`doc/hook-filter.md`、本方案 | T4-T7 | 文档与代码一致，无 `response.*` 假 Hook |
 | T10 | 验收与回归 | `cli/plugin_check.php`（只读检查）+ 页面/接口验收 | 全部 | `php -l` 通过；启停/删除/404/权限/CSRF 均符合预期 |
+| T11 | 数据库迁移 | 迁移记录表、`Migrator`、`cli/migrate.php`、插件 `schemaTables`、启用前置校验、页面只读展示 | T4 | 基线可登记；插件迁移可执行、可重跑；漂移与越权语句被拦截；未就绪插件拒绝启用 |
 
 建议实施顺序：T1 → T2 → T3 → T8 → T4 → T5 → T6 → T7 → T9 → T10。
 
@@ -208,6 +231,15 @@ app/Demo/
 - Demo 停用 `/demo/master` 返回 404；启用后返回 200，并渲染 `template.data` 注入的 `demoBanner`。
 - 插件列表、Hook 清单和详情接口已接好；列表/清单页面模板已通过编译测试。
 - T9 文档已同步：`doc/plugin.md`、`doc/hook-filter.md`、本文档；`AGENTS.md` 未改。
+
+实现结果（2026-12-08，T11 数据库迁移）：
+
+- 新增 `x2_system_migration` 记录表，`baseline` 已登记，表数 51。
+- Demo 迁移 `2026_12_08_103000_create_demo_note.sql` 已执行，`x2_demo_note` 已建，状态 `done`，批次 2。
+- 重复执行 `executed=0`；改动文件后 `status` 显示 `checksum drifted`，`migrate` 拒绝，`--force` 后恢复。
+- 插件迁移越权建表（`x2_bad_scope`）被拦截；`DROP TABLE` 被拦截。
+- 临时新增未执行迁移后 Demo 显示“待安装”，`enable` 被拒绝；移除后恢复“已就绪”，启用/停用正常，`demo.appstatus` 已恢复 0。
+- `php cli/migrate.php verify` 输出 `clean`；插件列表页与 Hook 页 200，`/demo/master` 仍 404。
 
 ## 5. 修改文件列表
 
@@ -246,11 +278,19 @@ app/Demo/
 | `app/Demo/Tpls/Master/LayOut.tpl` | Demo 页面布局 |
 | `doc/hook-filter.md` | 开发人员使用的 Hook/Filter 清单文档 |
 | `cli/plugin_check.php` | 只读检查：模块分类、system_app 状态、Hook 清单缺失项 |
+| `sql/x2_system_migration.sql` | 迁移记录表建表脚本 |
+| `lib/Migration/MigrationException.php` | 迁移错误统一异常 |
+| `lib/Migration/MigrationFile.php` | 迁移文件解析、命名校验、checksum |
+| `lib/Migration/MigrationRepository.php` | 记录表读写、自动建表 |
+| `lib/Migration/Migrator.php` | 收集文件、编译校验、前置检查、执行、基线、巡检 |
+| `cli/migrate.php` | `status / migrate / baseline / verify` 命令 |
+| `app/Demo/Database/Migrations/2026_12_08_103000_create_demo_note.sql` | Demo 示例迁移，保留供测试 |
+| `doc/migration.md` | 迁移机制完整说明 |
 
 ### 5.3 明确不修改
 
 - 不改 `app/User`、`app/Exam` 等 10 个现有系统模块的业务代码和模板。
-- 不改 `db.sql`，不新增/修改表字段；直接使用现有 `x2_system_app`。
+- 不改 `db.sql`，不新增/修改现有表字段；插件表通过迁移文件新增（首个为 `x2_system_migration` 与 Demo 示例 `x2_demo_note`）。
 - 不改 `vendor/`。
 - 不新增 ZIP 上传、解压、远程下载代码。
 - 不新增嵌套插件路由，不修改 `MCC()`、`TplProvider`、Composer PSR-4。
@@ -273,6 +313,10 @@ app/Demo/
 ### 6.2 数据库边界
 
 - 只写 `x2_system_app` 的**插件行**：`appcode`、`appname`、`appstatus`、`appsetting`。
+- 新增 `x2_system_migration` 只由 CLI 写入；后台只读。
+- 插件表只允许通过 `plugin:<key>` 作用域迁移创建，且必须以本插件前缀命名。
+- 迁移禁止 `DROP / TRUNCATE / DELETE / UPDATE / REPLACE / RENAME` 等语句。
+- 不修改核心表历史结构：核心只做基线，后续变更追加迁移。
 - 系统模块行只读：不插入、不更新、不删除 `user`、`exam` 等系统记录。
 - 扫描只补齐缺失的插件行，不覆盖已有行的 `appstatus`、`appname`、`appsetting`。
 - 启停只改插件行的 `appstatus`，保留 `appsetting`。
@@ -304,6 +348,7 @@ app/Demo/
 - 插件依赖版本约束、循环依赖自动修复。
 - 嵌套插件包 `app/Plugin/<Vendor>/<Key>`。
 - 永久删除插件文件。
+- 迁移 rollback / down、后台执行迁移、插件整库 SQL 导入包、跨插件表操作。
 - 系统模块启停。
 - Hook 运行期动态注册。
 - 插件配置编辑界面（`appsetting` 本期只保留，不编辑）。
@@ -351,6 +396,11 @@ app/Demo/
 10. `php -l` 覆盖所有新增/修改 PHP 文件；`cli/plugin_check.php` 输出无错误。
 11. `doc/plugin.md`、`doc/hook-filter.md` 与代码一致。
 12. 插件启用且入口有效时列表出现“管理”，可打开 `/demo/master`；停用后按钮消失，直接访问仍 404。
+13. `php cli/migrate.php baseline` 只登记一次基线；重复执行不覆盖。
+14. `php cli/migrate.php migrate` 重复执行输出 `executed=0`；改动已执行文件后 `status` 显示漂移、`migrate` 拒绝、`--force` 可同步。
+15. 插件迁移操作非本插件前缀表、或包含 `DROP/TRUNCATE/DELETE` 时被拒绝。
+16. 存在未执行迁移或声明表缺失时，插件显示“待安装/缺表”，`enable` 被拒绝并提示命令。
+17. `php cli/migrate.php verify` 输出 `clean`；插件列表页、Hook 页可正常打开。
 
 ## 9. 已确认结论
 

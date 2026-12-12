@@ -21,18 +21,6 @@ class Index extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     /**
      * 课程列表页（服务端渲染）：侧栏子分类 + 祖先面包屑 + 分页列表
      * 页面为 GET 请求，参数从 $_GET 读取（Json 请求类不解析 query）

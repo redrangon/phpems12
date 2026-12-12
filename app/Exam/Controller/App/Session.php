@@ -47,18 +47,6 @@ class Session extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??static::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     public function ReTest(): array
     {
         $ehId = $this->request->ehId??null;
@@ -378,7 +366,7 @@ class Session extends Controller implements ControllerInterface
         else error(['error' => '参数错误']);
     }
 
-    public function index():array
+    public function Index():array
     {
         $sessionId = $this->request->sessionId??null;
         if(!$sessionId)error(['error' => '参数错误']);

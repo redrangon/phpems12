@@ -52,11 +52,13 @@
 
         <a class="wrong-entry" href="index.php/exam/phone/wrong/index">
             <span>
-                <b>错题重做</b>
+                <b>错题本</b>
                 <small>{$summary.wrong} 道待重做</small>
             </span>
             <span class="wrong-entry-arrow">›</span>
         </a>
+
+        <button type="button" class="practice-clear-btn" id="clearPractice">清空当前考场练习记录</button>
 
         {if $sections}
             {foreach $sections as $section}
@@ -95,7 +97,30 @@
     import Phone from './resources/components/phone/pe-phone-utils.js';
 
     Pe.dom.ready(function () {
-        layOutInit();const buttons = document.querySelectorAll('.point-btn[data-point-id]');
+        layOutInit();
+
+        const clearPractice = document.getElementById('clearPractice');
+        if (clearPractice) {
+            clearPractice.addEventListener('click', async function () {
+                const confirmed = await Phone.confirm('清空当前考场全部练习记录？答题、练习进度和强化训练排期都会删除，且不可恢复。', {
+                    title: '清空练习记录',
+                    confirmText: '清空',
+                    cancelText: '取消'
+                });
+                if (!confirmed) return;
+                clearPractice.disabled = true;
+                try {
+                    await Phone.request('index.php/exam/phone/exercise/clear', {});
+                    Phone.toast.success('练习记录已清空');
+                    setTimeout(function () { window.location.reload(); }, 800);
+                } catch (error) {
+                    Phone.fail(error);
+                    clearPractice.disabled = false;
+                }
+            });
+        }
+
+        const buttons = document.querySelectorAll('.point-btn[data-point-id]');
         if (!buttons.length) return;
 
         buttons.forEach(function (button) {

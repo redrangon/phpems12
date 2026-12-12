@@ -19,7 +19,7 @@
                     </pe-card>
                 {/if}
 
-                <pe-card title="练习中心 · {$basic.basic}">
+                <pe-card title="课后练习">
                     <div class="stat-row">
                         <div class="stat-item">
                             <div class="stat-value">{$summary.points}</div>
@@ -57,7 +57,12 @@
                             <div class="stat-label">正确率</div>
                         </div>
                     </div>
-                    <div class="answer-stat-note">已答、对错和正确率按最近一次作答统计；历史无逐题记录的进度仍计入上方的已练题量。</div>
+                    <div class="answer-stat-note">
+                        <pe-alert type="warning">已答、对错和正确率按最近一次作答统计；历史无逐题记录的进度仍计入上方的已练题量。清空练习记录会清空答题、练习进度、强化训练排期和错题本记录；正式考试记录、收藏和证书不受影响。</pe-alert>
+                    </div>
+                    <div class="practice-clear-row">
+                        <button type="button" class="practice-clear-btn" id="clearPractice">清空当前考场练习记录</button>
+                    </div>
 
                     {if $sections}
                         <ul class="knowledge-tree" id="knowledgeTree">
@@ -76,6 +81,9 @@
                                                     <span class="tree-node-label" title="{$point.point}">{$point.point}</span>
                                                     <span class="tree-progress state-{$point.state}" data-pointid="{$point.pointid}">{$point.progress}/{$point.total}</span>
                                                     <button type="button" class="tree-btn" data-pointid="{$point.pointid}" data-point="{$point.point}">练习</button>
+                                                    {if $point.progress > 0}
+                                                        <button type="button" class="tree-btn tree-clear-btn" data-pointid="{$point.pointid}" data-point="{$point.point}" title="清空该知识点的练习记录">清空记录</button>
+                                                    {/if}
                                                 </div>
                                             </li>
                                         {/foreach}
@@ -100,6 +108,26 @@
 
         const knowledgeTree = document.getElementById('knowledgeTree');
         const pageCrumb = document.getElementById('pageCrumb');
+        const clearPractice = document.getElementById('clearPractice');
+
+        if (clearPractice) {
+            clearPractice.addEventListener('click', async () => {
+                const ok = await Pe.utils.confirm({
+                    title: '清空练习记录',
+                    content: '确定清空当前考场全部练习记录吗？答题、练习进度和强化训练排期都会被删除，且不可恢复。'
+                });
+                if (!ok) return;
+                clearPractice.disabled = true;
+                try {
+                    await peRequest.post('index.php/exam/app/exercise/clear', {});
+                    Pe.utils.success('练习记录已清空');
+                    setTimeout(() => window.location.reload(), 800);
+                } catch (e) {
+                    Pe.utils.error(e.message || '清空失败');
+                    clearPractice.disabled = false;
+                }
+            });
+        }
 
         // 章节展开 / 收起
         if (knowledgeTree) {
@@ -114,7 +142,7 @@
             });
 
             // 练习：先登记进度，再进入答题页
-            knowledgeTree.querySelectorAll('.tree-btn').forEach((btn) => {
+            knowledgeTree.querySelectorAll('.tree-btn:not(.tree-clear-btn)').forEach((btn) => {
                 btn.addEventListener('click', async () => {
                     const pointId = Number(btn.dataset.pointid) || 0;
                     if (!pointId) return;
@@ -124,6 +152,36 @@
                         window.location = 'index.php/exam/app/exercise/paper?pointId=' + encodeURIComponent(pointId);
                     } catch (e) {
                         Pe.utils.error(e.message || '登记练习进度失败');
+                        btn.disabled = false;
+                    }
+                });
+            });
+
+            // 单个知识点：清空答题、练习进度、强化训练排期和错题本记录
+            knowledgeTree.querySelectorAll('.tree-clear-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const pointId = Number(btn.dataset.pointid) || 0;
+                    if (!pointId) return;
+                    const pointName = String(btn.dataset.point || '该知识点');
+                    const safePoint = pointName.replace(/[&<>"']/g, (char) => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    })[char]);
+                    const ok = await Pe.utils.confirm({
+                        title: '清空该知识点的练习记录',
+                        content: '确定清空「' + safePoint + '」的练习记录吗？该知识点的答题记录、练习进度、强化训练排期和错题本记录都会被删除，且不可恢复。'
+                    });
+                    if (!ok) return;
+                    btn.disabled = true;
+                    try {
+                        await peRequest.post('index.php/exam/app/exercise/clear', { pointId });
+                        Pe.utils.success('该知识点的练习记录已清空');
+                        setTimeout(() => window.location.reload(), 800);
+                    } catch (e) {
+                        Pe.utils.error(e.message || '清空失败');
                         btn.disabled = false;
                     }
                 });

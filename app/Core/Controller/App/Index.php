@@ -8,27 +8,13 @@ use PHPEMS\Lib\Rules\ControllerInterface;
 
 class Index extends Controller implements ControllerInterface
 {
-    static protected array $publicFlows = ['Tpl'];
+    static protected array $publicFlows = ['Auth@handle','Tpl'];
 
     static public function getRoutes():array
     {
         return [
             'index' => 'Index'
         ];
-    }
-
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [
-            'index' => ['Auth@handle','Tpl'],
-        ];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
     }
 
     /**

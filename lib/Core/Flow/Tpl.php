@@ -9,9 +9,9 @@ use PHPEMS\Lib\Plugin\Hook\Hook;
 use PHPEMS\Lib\Tpl\TplProvider;
 use PHPEMS\Lib\Utils\Style;
 
-class Tpl {
+readonly class Tpl {
     public function __construct(
-        private readonly RequestInterface $request
+        private RequestInterface $request
     ){}
     public function handle(callable $next): void
     {
@@ -35,7 +35,8 @@ class Tpl {
                 'userphoto' => (string)$user->userphoto,
             ] : null;
         }
-        $filtered = Hook::applyFilters('template.data', $data, $result, $tpl);        if (is_array($filtered)) {
+        $filtered = Hook::applyFilters('template.data', $data, $result, $tpl);
+        if (is_array($filtered)) {
             $data = $filtered;
         }
         Hook::doAction('template.before_render', $tpl, $data);

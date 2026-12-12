@@ -22,10 +22,10 @@ class Content extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Auth@handle', 'Tpl']
-        ];
-        return $flows[$action]??self::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Auth@handle','Tpl']);
+        }
+        return static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array

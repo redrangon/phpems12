@@ -36,7 +36,11 @@ class Subject extends Controller implements ControllerInterface
     static public function withFlows($action = 'index'):array
     {
         $flows = [
-            'index' => ['Auth','Tpl']
+            'index' => array_merge(static::$publicFlows, ['Tpl']),
+            // 开通状态、购买和进入课程都依赖当前登录用户
+            'buy' => ['Auth@user','Json'],
+            'my' => ['Auth@user','Json'],
+            'session' => ['Auth@user','Json'],
         ];
         return $flows[$action]??static::$publicFlows;
     }

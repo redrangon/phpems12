@@ -481,11 +481,74 @@
             });
         }
 
-        window.addEventListener('beforeunload', function (event) {
-            if (finished) return;
+        // 离开页面前确认：后退使用项目确认组件；刷新/关闭仍由浏览器原生提醒兜底
+        let leaveAllowed = false;
+        let leaveConfirming = false;
+        let leaveGuardReady = false;
+        const initialHistoryLength = window.history.length;
+
+        const onBeforeUnload = function (event) {
+            if (finished || leaveAllowed) return;
             event.preventDefault();
             event.returnValue = '';
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+
+        const pushLeaveGuard = function () {
+            if (finished || leaveAllowed) return;
+            try {
+                window.history.pushState({paperLeaveGuard: true}, '', window.location.href);
+                leaveGuardReady = true;
+            } catch (error) {
+                // 浏览器不允许改写历史时，继续依赖原生 beforeunload
+            }
+        };
+
+        const leavePage = function (fallbackHref) {
+            leaveAllowed = true;
+            window.removeEventListener('beforeunload', onBeforeUnload);
+            if (leaveGuardReady && initialHistoryLength > 1) {
+                window.history.go(-2);
+                return;
+            }
+            window.location.href = fallbackHref || 'index.php/exam/phone';
+        };
+
+        const confirmLeave = function (fallbackHref) {
+            if (finished || leaveAllowed) return Promise.resolve(true);
+            if (leaveConfirming) return Promise.resolve(false);
+            leaveConfirming = true;
+            return Phone.confirm('当前试卷尚未交卷，离开后未保存的作答可能丢失。确定要离开吗？', {
+                title: '离开答题页？',
+                confirmText: '离开',
+                cancelText: '继续答题',
+                maskClosable: false
+            }).then(function (ok) {
+                leaveConfirming = false;
+                if (!ok || finished) return false;
+                leavePage(fallbackHref);
+                return true;
+            });
+        };
+
+        pushLeaveGuard();
+
+        window.addEventListener('popstate', function () {
+            if (finished || leaveAllowed) return;
+            // 退回守卫记录后立刻补回，保证取消后下一次后退仍会被拦截
+            pushLeaveGuard();
+            confirmLeave('index.php/exam/phone');
         });
+
+        // 头部返回按钮默认会直接 history.back，这里改走同一套离开确认
+        const paperHeader = document.querySelector('pe-phone-header');
+        if (paperHeader) {
+            paperHeader.addEventListener('pe-back', function (event) {
+                if (finished || leaveAllowed) return;
+                event.preventDefault();
+                confirmLeave((event.detail && event.detail.href) || 'index.php/exam/phone');
+            });
+        }
 
         // 从未作答的第一题开始；全部答完则从第一题开始检查
         let startIndex = 0;

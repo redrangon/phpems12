@@ -3,7 +3,9 @@
 namespace PHPEMS\App\Exam\Service;
 
 use PHPEMS\App\Exam\Service\Model\Answer;
+use PHPEMS\App\Exam\Service\Model\Exercise;
 use PHPEMS\App\Exam\Service\Model\Question;
+use Throwable;
 
 /**
  * 练习答题记录服务
@@ -49,6 +51,9 @@ class AnswerService
                 'eanswerwrongcount' => $wrongCount,
                 'eanswerlasttime' => $now,
             ]);
+            if($correct !== null) {
+                ReviewService::recordAnswer($userId, $basicId, $pointId, $questionId, $correct);
+            }
             return [
                 'attempts' => $times,
                 'lastCorrect' => $correct,
@@ -72,6 +77,9 @@ class AnswerService
             'eanswerfirsttime' => $now,
             'eanswerlasttime' => $now,
         ]);
+        if($correct !== null) {
+            ReviewService::recordAnswer($userId, $basicId, $pointId, $questionId, $correct);
+        }
         return [
             'attempts' => 1,
             'lastCorrect' => $correct,
@@ -164,9 +172,59 @@ class AnswerService
     }
 
     /**
-     * 错题查询，默认只看最近一次仍答错的题
+     * 清空当前考场（可选知识点）的练习记录。
+     *
+     * 会同时删除 x2_exam_answer 中对应记录、把 x2_exam_exercise.exernumber 归零，
+     * 并清理强化训练的排期和复习记录；不会触碰正式考试历史、收藏和证书。
+     *
+     * @return array{answers:int, reviews:int, logs:int}
      */
-    public static function wrongQuery(int $userId, int $basicId, string $mode = 'pending', int $typeId = 0): \PHPEMS\Lib\DataBase\QueryBuilder
+    public static function clearPractice(int $userId, int $basicId, int $pointId = 0): array
+    {
+        $db = Answer::getDB();
+        $db->beginTransaction();
+        try {
+            $answerCountQuery = Answer::getQuery()
+                ->where('eansweruserid', $userId)
+                ->where('eanswerbasicid', $basicId);
+            $exerciseQuery = Exercise::getQuery()
+                ->where('exeruserid', $userId)
+                ->where('exerbasicid', $basicId);
+            if ($pointId > 0) {
+                $answerCountQuery->where('eanswerpointid', $pointId);
+                $exerciseQuery->where('exerpointid', $pointId);
+            }
+            $answers = $answerCountQuery->count('eanswerid');
+
+            $exerciseQuery->update(['exernumber' => 0]);
+
+            $answerDelete = Answer::getQuery()
+                ->where('eansweruserid', $userId)
+                ->where('eanswerbasicid', $basicId);
+            if ($pointId > 0) {
+                $answerDelete->where('eanswerpointid', $pointId);
+            }
+            $answerDelete->delete();
+
+            $reviewResult = ReviewService::clear($userId, $basicId, $pointId);
+            $db->commit();
+
+            return [
+                'answers' => $answers,
+                'reviews' => intval($reviewResult['reviews'] ?? 0),
+                'logs' => intval($reviewResult['logs'] ?? 0),
+            ];
+        } catch (Throwable $e) {
+            $db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * 错题查询，默认只看最近一次仍答错的题。
+     * $typeIds 非空时作为题型白名单；$typeId 不在白名单内会回退到全部允许题型。
+     */
+    public static function wrongQuery(int $userId, int $basicId, string $mode = 'pending', int $typeId = 0, array $typeIds = []): \PHPEMS\Lib\DataBase\QueryBuilder
     {
         $query = Answer::getQuery()
             ->select([
@@ -179,7 +237,15 @@ class AnswerService
             ->join(Question::getTableName(), 'eanswerquestionid', '=', 'questionid')
             ->where('eansweruserid', $userId)
             ->where('eanswerbasicid', $basicId);
-        if($typeId > 0)$query->where('questiontype', $typeId);
+        $allowedTypeIds = array_values(array_unique(array_filter(array_map('intval', $typeIds), fn($id) => $id > 0)));
+        if ($typeId > 0 && $allowedTypeIds && !in_array($typeId, $allowedTypeIds, true)) {
+            $typeId = 0;
+        }
+        if ($typeId > 0) {
+            $query->where('questiontype', $typeId);
+        } elseif ($allowedTypeIds) {
+            $query->whereIn('questiontype', $allowedTypeIds);
+        }
         if($mode === 'pending')
         {
             $query->where('eanswerlastcorrect', 0);
@@ -195,10 +261,10 @@ class AnswerService
         return $query->orderBy('eanswerlasttime', 'DESC');
     }
 
-    public static function wrongStats(int $userId, int $basicId): array
+    public static function wrongStats(int $userId, int $basicId, array $typeIds = []): array
     {
-        $pending = self::wrongQuery($userId, $basicId, 'pending')->count('1');
-        $mastered = self::wrongQuery($userId, $basicId, 'mastered')->count('1');
+        $pending = self::wrongQuery($userId, $basicId, 'pending', 0, $typeIds)->count('1');
+        $mastered = self::wrongQuery($userId, $basicId, 'mastered', 0, $typeIds)->count('1');
         return ['pending' => $pending, 'mastered' => $mastered];
     }
 

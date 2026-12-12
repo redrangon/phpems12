@@ -23,6 +23,7 @@
 | --- | --- | --- | --- | --- |
 | `model.save.before` | `array $properties, Model $model, bool $isUpdate` | `array` | `lib/Rules/Model.php` | 模型保存前修改字段 |
 | `template.data` | `array $data, array $result, ?string $tpl` | `array` | `lib/Core/Flow/Tpl.php` | 模板渲染前修改数据 |
+| `exam.menu.practice` | `array $items, array $context` | `array` | `app/Exam/Service/ExamMenuService.php` | 练习中心菜单注入；正式考试菜单不执行 |
 | `paper.setting.data` | `mixed $setting, array $data` | `array` | `app/Exam/Controller/Master/Paper.php` | 试卷设置保存前 |
 | `paper.questions.data` | `array $questions, ExamPaper $paper, array $examsetting` | `array` | `app/Exam/Controller/Master/Paper.php` | 后台看题数据 |
 | `paper.export.questions` | `array $questions, ExamPaper $paper, array $questionTypes` | `array` | `app/Exam/Controller/Master/Paper.php` | 导出前题目数据 |

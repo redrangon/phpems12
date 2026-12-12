@@ -646,6 +646,6 @@ class History extends Controller implements ControllerInterface
      */
     private function menu(): array
     {
-        return ExamService::appMenu('history');
+        return ExamService::appMenu('history',intval($basic->basicexam['model'] ?? 0));
     }
 }

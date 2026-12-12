@@ -48,7 +48,6 @@ class Exam extends Controller implements ControllerInterface
     static public function withFlows($action = 'index'):array
     {
         $flows = [
-            'index' => ['Auth', 'Exam', 'Tpl'],
             'data' => ['Auth', 'Exam', 'Json'],
             'subject' => ['Auth', 'Exam', 'Json'],
             'history' => ['Auth', 'Exam', 'Json'],
@@ -102,7 +101,7 @@ class Exam extends Controller implements ControllerInterface
                 'examNumber' => $data['examNumber'],
                 'usedNumber' => $data['usedNumber'],
                 'guide' => $this->guide(),
-                'menu' => ExamService::formalMenu('exam'),
+                'menu' => ExamService::formalMenu('exam',intval($basic->basicexam['model'] ?? 0)),
             ]
         ];
     }

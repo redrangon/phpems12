@@ -21,16 +21,6 @@ class Index extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'): array
-    {
-        return self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'): array
-    {
-        return [];
-    }
-
     public function Index(): array
     {
         $catId = intval($_GET['catId'] ?? 0);

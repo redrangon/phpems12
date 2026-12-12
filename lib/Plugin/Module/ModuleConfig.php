@@ -21,6 +21,8 @@ abstract class ModuleConfig
     protected static ?string $hookRegistrar = null;
     protected static string $version = '';
     protected static string $adminEntry = '';
+    /** 插件声明的数据库表（不带表前缀），用于启用前校验表是否已建好。 */
+    protected static array $schemaTables = [];
 
     public static function getMeta(string $path = ''): ModuleDescriptor
     {
@@ -43,7 +45,8 @@ abstract class ModuleConfig
             static::$hookRegistrar,
             static::$version,
             $path,
-            trim(static::$adminEntry)
+            trim(static::$adminEntry),
+            array_values((array)static::$schemaTables)
         );
     }
 

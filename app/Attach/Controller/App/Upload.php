@@ -17,18 +17,6 @@ class Upload extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'):array
-    {
-        $flows = [];
-        return $flows[$action]??self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'):array
-    {
-        $outFlows = [];
-        return $outFlows[$action]??[];
-    }
-
     /**
      * 附件上传
      * 参数：file（必填）、scope（public|private，默认 public）、refType、refId（可选，业务关联）

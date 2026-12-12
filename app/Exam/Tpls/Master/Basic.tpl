@@ -5,13 +5,16 @@
     </pe-card>
     <pe-card title="考场管理" hoverable>
         <div style="padding:0 0 10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <pe-input id="keywordInput" placeholder="输入考场名称" style="width:220px;"></pe-input>
-            <pe-select id="subjectSearch" clearable filterable placeholder="全部科目" style="width:200px;"></pe-select>
-            <pe-tree-select id="categorySearch" clearable placeholder="全部分类" style="width:220px;"></pe-tree-select>
-            <pe-button id="searchBtn" type="primary">查询</pe-button>
-            <pe-button id="resetBtn">重置</pe-button>
-            <pe-button id="addBasicBtn" type="primary">增加考场</pe-button>
-            <pe-button id="delBasicBtn" type="danger">删除所选</pe-button>
+            <pe-input id="keywordInput" placeholder="输入考场名称" style="width:180px;"></pe-input>
+            <pe-select id="subjectSearch" clearable filterable placeholder="全部科目" style="width:160px;"></pe-select>
+            <pe-tree-select id="categorySearch" clearable placeholder="全部分类" style="width:180px;"></pe-tree-select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <pe-button id="searchBtn" type="primary">查询</pe-button>
+                <pe-button id="resetBtn">重置</pe-button>
+                <pe-button id="addBasicBtn" type="primary">增加考场</pe-button>
+                <pe-button id="refreshNumberBtn">刷新人数</pe-button>
+                <pe-button id="delBasicBtn" type="danger">删除所选</pe-button>
+            </div>
         </div>
         <pe-table id="basicTable" selectable row-key="basicid"></pe-table>
         <div style="padding:10px 0;">
@@ -353,6 +356,7 @@
         const settingModal = document.getElementById('setting-modal');
         const settingPointsTree = document.getElementById('setting-point-tree');
         const addBasicBtn = document.getElementById('addBasicBtn');
+        const refreshNumberBtn = document.getElementById('refreshNumberBtn');
         const delBasicBtn = document.getElementById('delBasicBtn');
         const keywordInput = document.getElementById('keywordInput');
         const subjectSearch = document.getElementById('subjectSearch');
@@ -501,6 +505,19 @@
             await $tablePager.delete(ids);
             await getDataList();
             $tablePager.clearSelectedKeys();
+        })
+        refreshNumberBtn.addEventListener('click',async () => {
+            const ids = $tablePager.getSelectedKeys();
+            if(ids.length < 1){
+                Pe.utils.error('请先选择考场');
+                return false;
+            }
+            await Pe.utils.withMessage(async () => {
+                const res = await $tablePager.fetch('index.php/exam/master/member/refresh',{ids});
+                await $tablePager.getDataList();
+                $tablePager.clearSelectedKeys();
+                Pe.utils.success(res?.msg || '刷新成功');
+            });
         })
         addDrawer.addEventListener('pe-confirm',async(e) => {
             const res = await addForm.validate();

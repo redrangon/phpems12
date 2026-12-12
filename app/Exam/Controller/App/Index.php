@@ -23,7 +23,7 @@ class Index extends Controller implements ControllerInterface
     static public function withFlows($action = 'index'):array
     {
         $flows = [
-            'data' => ['Json']
+            'data' => ['Auth','Json']
         ];
         return $flows[$action]??self::$publicFlows;
     }

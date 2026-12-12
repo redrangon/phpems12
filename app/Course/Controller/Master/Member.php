@@ -33,10 +33,10 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
-        $flows = [
-            'index' => ['Tpl']
-        ];
-        return $flows[$action]??static::$publicFlows;
+        if ($action === 'index') {
+            return array_merge(static::$publicFlows, ['Tpl']);
+        }
+        return static::$publicFlows;
     }
     static public function withOutFlows($action = 'index'):array
     {
@@ -111,17 +111,20 @@ class Member extends Controller implements ControllerInterface
 
     public function RefreshNumber():array
     {
-        $csId = $this->request->csId??null;
-        if($csId)
+        $ids = $this->request->ids??[];
+        if(!empty($ids))
         {
-            $subject = CourseSubject::find($csId);
-            if(!$subject->csId) error(['error' => '课程不存在']);
-            $query = CourseMember::getQuery()->where('cmcsId', $csId);
-            $number = $query->count();
-            if($number != $subject->csNumber)
+            foreach($ids as $csId)
             {
-                $subject->csNumber = $number;
-                $subject->save();
+                $subject = CourseSubject::find($csId);
+                if(!$subject->csId) error(['error' => '课程不存在']);
+                $query = CourseMember::getQuery()->where('cmcsId', $csId);
+                $number = $query->count();
+                if($number != $subject->csNumber)
+                {
+                    $subject->csNumber = $number;
+                    $subject->save();
+                }
             }
         }
         return ['msg' => '刷新成功'];

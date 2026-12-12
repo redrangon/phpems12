@@ -9,6 +9,8 @@
 //   back-href  无浏览历史时的兜底地址（有历史时仍优先 history.back）
 //   home       菜单「首页」目标，默认 index.php/core/phone
 //   menu       覆盖默认菜单：[{value,label,icon,href}]
+//   detail-href 传入后，默认菜单最前面增加「返回功能列表」项
+//   detail-label 自定义该项文案，默认「返回功能列表」
 //   more       是否显示右侧默认「更多」按钮，默认 true
 //   inline     非吸顶变体
 // 插槽：
@@ -32,6 +34,8 @@ class PePhoneHeader extends Pe.LitElement {
         backHref: {type: String, attribute: 'back-href'},
         home: {type: String},
         menu: {type: Array},
+        detailHref: {type: String, attribute: 'detail-href'},
+        detailLabel: {type: String, attribute: 'detail-label'},
         more: {type: Boolean, reflect: true},
         inline: {type: Boolean, reflect: true},
         _menuOpen: {state: true},
@@ -200,6 +204,8 @@ class PePhoneHeader extends Pe.LitElement {
         this.backHref = '';
         this.home = DEFAULT_HOME;
         this.menu = null;
+        this.detailHref = '';
+        this.detailLabel = '返回功能列表';
         this.more = true;
         this.inline = false;
         this._menuOpen = false;
@@ -214,10 +220,30 @@ class PePhoneHeader extends Pe.LitElement {
         if (Array.isArray(this.menu) && this.menu.length) {
             return this.menu;
         }
-        return [
+        const items = [];
+        if (this._showDetail()) {
+            items.push({
+                value: 'detail',
+                label: this.detailLabel || '返回功能列表',
+                icon: 'arrow-left',
+                href: this.detailHref,
+            });
+        }
+        items.push(
             {value: 'home', label: '首页', icon: 'home'},
-            {value: 'refresh', label: '刷新当前页', icon: 'refresh'},
-        ];
+            {value: 'refresh', label: '刷新当前页', icon: 'refresh'}
+        );
+        return items;
+    }
+
+    _showDetail() {
+        if (!this.detailHref) return false;
+        try {
+            const target = new URL(this.detailHref, document.baseURI).href;
+            return target !== window.location.href;
+        } catch (e) {
+            return true;
+        }
     }
 
     _handleBack() {

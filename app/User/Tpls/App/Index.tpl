@@ -277,18 +277,28 @@
                     type: 'wechatpay'
                 });
                 const codeUrl = String(typeof result === 'string' ? result : (result && result.data ? result.data : ''));
+                const qr = String(typeof result === 'object' && result && result.qr ? result.qr : '');
                 if (!codeUrl) throw new Error('支付参数获取失败');
                 wechatResult.hidden = false;
                 wechatResult.innerHTML = '';
                 const label = document.createElement('p');
-                label.textContent = '请使用微信扫码支付，或复制以下支付链接：';
-                const link = document.createElement('a');
-                link.href = codeUrl;
-                link.target = '_blank';
-                link.rel = 'noopener';
-                link.textContent = codeUrl;
+                label.textContent = qr ? '请使用微信扫描二维码支付：' : '请使用微信扫码支付，或复制以下支付链接：';
                 wechatResult.appendChild(label);
-                wechatResult.appendChild(link);
+                if (qr) {
+                    const img = document.createElement('img');
+                    img.src = qr;
+                    img.alt = '微信支付二维码';
+                    img.style.width = '200px';
+                    img.style.height = '200px';
+                    wechatResult.appendChild(img);
+                } else {
+                    const link = document.createElement('a');
+                    link.href = codeUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
+                    link.textContent = codeUrl;
+                    wechatResult.appendChild(link);
+                }
             } catch (e) {
                 Pe.utils.error(e.message || '支付发起失败');
             }

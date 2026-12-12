@@ -32,8 +32,8 @@ class Pay extends Config
             ]
         ],
         'wechat' => [
-            //微信
-            'enable' => true,
+            //微信：证书和商户私钥未配置时保持关闭
+            'enable' => false,
             'account' => [
                 // 必填-公众号分配的 app_id
                 'appId' => 'wx123456789',
@@ -45,6 +45,8 @@ class Pay extends Config
                 'mchPrivateKeyPath' => PEPATH.'/secret/pay/wechat/merchantPrivateKey.crt',
                 // 必填-商户公钥证书路径
                 'platformCertPath' => PEPATH.'/secret/pay/wechat/wechatPublicCert.crt',
+                // 必填-平台证书序列号，用于校验微信回调请求头
+                'platformCertSerial' => '',
 
                 // 选填-默认为正常模式。可选为： NORMAL, SANDBOX
                 'mode' => 'SANDBOX',

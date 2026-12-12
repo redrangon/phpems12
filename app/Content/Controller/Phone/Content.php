@@ -21,16 +21,6 @@ class Content extends Controller implements ControllerInterface
         ];
     }
 
-    static public function withFlows($action = 'index'): array
-    {
-        return self::$publicFlows;
-    }
-
-    static public function withOutFlows($action = 'index'): array
-    {
-        return [];
-    }
-
     public function Index(): array
     {
         $contentId = intval($_GET['contentId'] ?? 0);

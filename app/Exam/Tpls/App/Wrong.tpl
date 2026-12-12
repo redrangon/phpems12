@@ -1,6 +1,6 @@
 {extends file="LayOut"}
 
-{block name="appTitle"}错题重做{/block}
+{block name="appTitle"}错题本{/block}
 {block name="appMeta"}{if $metaDescription}<meta name="description" content="{$metaDescription}" />{/if}{/block}
 
 {block name="appContent"}
@@ -10,7 +10,7 @@
 
             <main>
                 <pe-card thin style="margin: 10px auto;">
-                    <pe-breadcrumb id="pageCrumb" data-catid="{$catId}" data-basicid="{$basicId}" data-title="{$basic.basic}" data-center="错题重做"></pe-breadcrumb>
+                    <pe-breadcrumb id="pageCrumb" data-catid="{$catId}" data-basicid="{$basicId}" data-title="{$basic.basic}" data-center="错题本"></pe-breadcrumb>
                 </pe-card>
 
                 <pe-card title="错题本">
@@ -23,7 +23,10 @@
                             <span class="wrong-summary-value mastered">{$stats.mastered}</span>
                             <span class="wrong-summary-label">已掌握</span>
                         </div>
-                        <div class="wrong-summary-tip">答对后会自动进入「已掌握」，历史错误次数仍保留。</div>
+                        <div class="wrong-summary-tip">最近一次答对进入「已掌握」；强化训练按连续答对 5 次判定掌握。</div>
+                        <div class="wrong-actions">
+                            <a class="wrong-export" href="index.php/exam/app/wrong/export?status={$status}&typeId={$typeId}">导出 Word（最多 100 题）</a>
+                        </div>
                     </div>
 
                     <div class="wrong-tabs">
@@ -75,11 +78,15 @@
                                                 <span class="wrong-answer-label">你的答案</span>
                                                 <span class="wrong-answer-value wrong-user-answer">{if $wrong.lastAnswerEmpty}未作答{else}{$wrong.lastAnswer|escape}{/if}</span>
                                              </div>
-                                            <div class="wrong-answer-row">
-                                                <span class="wrong-answer-label">正确答案</span>
-                                                <span class="wrong-answer-value">{$wrong.answer|escape}</span>
-                                            </div>
-                                            {if $wrong.hasExplain}
+                                            {if $wrong.showCorrectAnswer}
+                                                <div class="wrong-answer-row">
+                                                    <span class="wrong-answer-label">正确答案</span>
+                                                    <span class="wrong-answer-value">{$wrong.answer|escape}</span>
+                                                </div>
+                                            {else}
+                                                <div class="wrong-answer-tip">{$wrong.answerTip|escape}</div>
+                                            {/if}
+                                            {if $wrong.hasExplain && $wrong.answerMode != 'mastery'}
                                                 <div class="wrong-explain"><strong>解析：</strong>{$wrong.explainHtml|nofilter}</div>
                                             {/if}
                                         </div>
@@ -127,7 +134,7 @@
                         href: 'index.php/exam/app/basic?basicId=' + (Number(pageCrumb.dataset.basicid) || 0)
                     },
                     { label: '练习中心', href: 'index.php/exam/app/exercise/page' },
-                    { label: '错题重做' }
+                    { label: '错题本' }
                 ];
             });
         }
@@ -175,11 +182,13 @@
                                 <span class="wrong-answer-label">你的答案</span>
                                 <span class="wrong-answer-value wrong-user-answer">${item.lastAnswerEmpty ? '未作答' : item.lastAnswer}</span>
                             </div>
-                            <div class="wrong-answer-row">
-                                <span class="wrong-answer-label">正确答案</span>
-                                <span class="wrong-answer-value">${item.answer}</span>
-                            </div>
-                            ${item.hasExplain ? html`<div class="wrong-explain"><strong>解析：</strong><span .innerHTML=${item.explainHtml}></span></div>` : html``}
+                            ${item.showCorrectAnswer ? html`
+                                <div class="wrong-answer-row">
+                                    <span class="wrong-answer-label">正确答案</span>
+                                    <span class="wrong-answer-value">${item.answer}</span>
+                                </div>` : html`
+                                <div class="wrong-answer-tip">${item.answerTip}</div>`}
+                            ${item.hasExplain && item.answerMode !== 'mastery' ? html`<div class="wrong-explain"><strong>解析：</strong><span .innerHTML=${item.explainHtml}></span></div>` : html``}
                         </div>
                         <div class="wrong-foot">
                             <span>累计答错 ${item.wrongCount} 次</span>
